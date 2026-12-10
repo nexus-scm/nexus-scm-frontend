@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-headline: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-brand-primary: #1A73E8;
+  --color-brand-secondary: #4285F4;
+  --color-success: #34A853;
+  --color-success-container: #E6F4EA;
+  --color-on-success-container: #137333;
+  --color-warning: #FBBC04;
+  --color-warning-container: #FEF7E0;
+  --color-on-warning-container: #AB5E00;
+  --color-error: #EA4335;
+  --color-error-container: #FCE8E6;
+  --color-on-error-container: #C5221F;
+  --color-info: #1A73E8;
+  --color-info-container: #E8F0FE;
+  --color-on-info-container: #1967D2;
+
+  /* Light Theme Tokens */
+  --color-light-primary: #1A73E8;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #E8F0FE;
+  --color-light-on-primary-container: #174EA6;
+  --color-light-background: #F8FAFC;
+  --color-light-surface: #F8FAFC;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1F5F9;
+  --color-light-surface-container: #E8EDF3;
+  --color-light-surface-container-high: #E2E8F0;
+  --color-light-on-surface: #202124;
+  --color-light-on-surface-variant: #5F6368;
+  --color-light-outline: #70757A;
+  --color-light-outline-variant: #DADCE0;
+
+  /* Dark Theme Tokens */
+  --color-dark-primary: #8AB4F8;
+  --color-dark-on-primary: #062E6F;
+  --color-dark-primary-container: #174EA6;
+  --color-dark-on-primary-container: #D2E3FC;
+  --color-dark-background: #202124;
+  --color-dark-surface: #202124;
+  --color-dark-surface-container-lowest: #171717;
+  --color-dark-surface-container-low: #242528;
+  --color-dark-surface-container: #292A2D;
+  --color-dark-surface-container-high: #35363A;
+  --color-dark-on-surface: #E8EAED;
+  --color-dark-on-surface-variant: #A5ABB0;
+  --color-dark-outline: #9AA0A6;
+  --color-dark-outline-variant: #3C4043;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

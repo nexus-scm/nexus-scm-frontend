@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus SCM Cloud — Omnichannel Orders (OMS)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#1A73E8',
+        'brand-secondary': '#4285F4',
+        'success': '#34A853',
+        'on-success': '#2D2D2D',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#137333',
+        'warning': '#FBBC04',
+        'on-warning': '#202124',
+        'warning-container': '#FEF7E0',
+        'on-warning-container': '#AB5E00',
+        'error': '#EA4335',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE8E6',
+        'on-error-container': '#C5221F',
+        'info': '#1A73E8',
+        'on-info': '#FFFFFF',
+        'info-container': '#E8F0FE',
+        'on-info-container': '#1967D2',
+        'tenant-blue': '#1A73E8',
+        'on-tenant-blue': '#FFFFFF',
+        'tenant-blue-surface': '#E8F0FE',
+        'tenant-green': '#1E8E3E',
+        'on-tenant-green': '#101010',
+        'tenant-green-surface': '#E6F4EA',
+        'tenant-purple': '#7B1FA2',
+        'on-tenant-purple': '#FFFFFF',
+        'tenant-purple-surface': '#F3E8FD',
+        'light-primary': '#1967D2',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8F0FE',
+        'light-on-primary-container': '#174EA6',
+        'light-secondary': '#4285F4',
+        'light-on-secondary': '#212121',
+        'light-secondary-container': '#D2E3FC',
+        'light-on-secondary-container': '#174EA6',
+        'light-tertiary': '#202124',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8EAED',
+        'light-on-tertiary-container': '#202124',
+        'light-error': '#D93025',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FCE8E6',
+        'light-on-error-container': '#A50E0E',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#202124',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EDF3',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#202124',
+        'light-surface-variant': '#E8EAED',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#70757A',
+        'light-outline-variant': '#DADCE0',
+        'light-inverse-surface': '#202124',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#8AB4F8',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#062E6F',
+        'dark-primary-container': '#174EA6',
+        'dark-on-primary-container': '#D2E3FC',
+        'dark-secondary': '#669DF6',
+        'dark-on-secondary': '#062E6F',
+        'dark-secondary-container': '#1E3A5F',
+        'dark-on-secondary-container': '#D2E3FC',
+        'dark-tertiary': '#BDC1C6',
+        'dark-on-tertiary': '#202124',
+        'dark-tertiary-container': '#3C4043',
+        'dark-on-tertiary-container': '#E8EAED',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#601410',
+        'dark-error-container': '#8C1D18',
+        'dark-on-error-container': '#F9DEDC',
+        'dark-background': '#202124',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#202124',
+        'dark-surface-dim': '#171717',
+        'dark-surface-bright': '#3C4043',
+        'dark-surface-container-lowest': '#171717',
+        'dark-surface-container-low': '#242528',
+        'dark-surface-container': '#292A2D',
+        'dark-surface-container-high': '#35363A',
+        'dark-surface-container-highest': '#3C4043',
+        'dark-on-surface': '#E8EAED',
+        'dark-surface-variant': '#3C4043',
+        'dark-on-surface-variant': '#A5ABB0',
+        'dark-outline': '#9AA0A6',
+        'dark-outline-variant': '#3C4043',
+        'dark-inverse-surface': '#E8EAED',
+        'dark-inverse-on-surface': '#202124',
+        'dark-inverse-primary': '#1A73E8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Collapsible Left Navigation Rail -->
+    <aside class="hidden lg:flex lg:w-60 lg:flex-col lg:shrink-0 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-14 px-4 flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-headline-sm font-bold">NX</div>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface leading-none">Nexus SCM</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Enterprise Cloud</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace Switcher & Menu Search -->
+      <div class="p-3 flex flex-col gap-2 border-b border-light-outline-variant dark:border-dark-outline-variant">
+        <select aria-label="Workspace switcher" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-2.5 py-1.5 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+          <option>Global Retail Corp (Prod)</option>
+          <option>FreshCart D2C</option>
+          <option>Global 3PL Network</option>
+        </select>
+        <input type="search" placeholder="Filter menu..." class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-2.5 py-1 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">
+      </div>
+
+      <nav aria-label="Primary" class="flex-1 px-2.5 py-3 flex flex-col gap-0.5 overflow-y-auto">
+        <a href="../nexus-executive-dashboard/NexusExecutiveDashboard.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">dashboard</span><span>Dashboard</span>
+        </a>
+        <a href="../oms-orders/OmsOrderManagement.html" class="flex items-center gap-2.5 px-3 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg" aria-current="page">
+          <span class="material-symbols-outlined text-[18px]">shopping_bag</span><span>Orders</span>
+        </a>
+        <a href="../ims-inventory/ImsInventoryLedger.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">inventory_2</span><span>Inventory</span>
+        </a>
+        <a href="../warehouse-operator-home/WarehouseOperatorMobileHome.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">warehouse</span><span>Warehouses</span>
+        </a>
+        <a href="../logistics-carriers/LogisticsCarrierManifests.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">local_shipping</span><span>Logistics</span>
+        </a>
+        <a href="../procurement-po/ProcurementPurchaseOrders.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Procurement</span>
+        </a>
+        <a href="../pim-catalog/PimCatalogSyndication.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">category</span><span>Catalog</span>
+        </a>
+        <a href="../reconciliation-settlements/MarketplaceReconciliation.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">payments</span><span>Billing &amp; Reco</span>
+        </a>
+        <a href="../dashboard-builder/CustomDashboardBuilder.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">analytics</span><span>Dashboard Builder</span>
+        </a>
+        <a href="../ai-copilot/NexusAiCopilot.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">auto_awesome</span><span>AI Copilot</span>
+        </a>
+        <a href="../workflow-builder/VisualWorkflowBuilder.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">account_tree</span><span>Workflows</span>
+        </a>
+        <a href="../admin-rbac/AdminRbacConsole.html" class="flex items-center gap-2.5 px-3 py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span>Administration</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-14 sticky top-0 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-4 lg:px-6 flex items-center justify-between gap-4">
+        <div class="relative flex items-center w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search order ID, customer, AWB, or SKU... (Cmd+K)" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container pl-9 pr-12 py-1.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-3">⌘K</span>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">warehouse</span>
+            All Locations (12)
+          </span>
+          <a href="../ai-copilot/NexusAiCopilot.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+            <span class="hidden sm:inline">AI Copilot</span>
+          </a>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md" aria-label="Toggle dark mode">
+            <span class="material-symbols-outlined text-[18px]">contrast</span>
+            <span class="hidden md:inline">Theme</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px]">notifications</span>
+          </button>
+          <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md">VP</div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-6 max-w-[1440px] w-full mx-auto flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Omnichannel Orders (OMS)</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Centralized order orchestration, split-shipment routing, and SLA exception handling across all channels.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+              <span>Export Orders</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:opacity-90 font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Create Order</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Split Workspace: Order Table + Contextual Detail Drawer -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+          <!-- Order List Table (8 cols) -->
+          <section class="xl:col-span-8 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+            <div class="px-4 pt-3 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-5 overflow-x-auto">
+              <button type="button" class="pb-3 border-b-2 border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary font-label text-label-md whitespace-nowrap">All Orders (4,812)</button>
+              <button type="button" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md whitespace-nowrap">Awaiting Allocation (342)</button>
+              <button type="button" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md whitespace-nowrap">Split / Partial (84)</button>
+              <button type="button" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md whitespace-nowrap">SLA At Risk (19)</button>
+              <button type="button" class="pb-3 border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md whitespace-nowrap">Returns (124)</button>
+            </div>
+
+            <div class="px-4 py-3 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_list</span>
+                  Channel: All
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md">
+                  Node: All
+                </button>
+              </div>
+              <button type="button" class="px-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Bulk Allocate ▾</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th scope="col" class="w-10 px-4 py-2.5"><input type="checkbox" aria-label="Select all orders" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary"></th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Order ID</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Channel</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Routing Node</th>
+                    <th scope="col" class="px-4 py-2.5 text-right font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total</th>
+                    <th scope="col" class="px-4 py-2.5 font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr onclick="selectOrder(&#39;ORD-984210&#39;, &#39;Amazon US&#39;, &#39;Split: WH-NJ-01 + Store #14&#39;, &#39;$348.50&#39;, &#39;Partial Fulfilment&#39;)" class="bg-light-primary-container/40 dark:bg-dark-primary-container/30 cursor-pointer" aria-selected="true">
+                    <td class="px-4 py-3"><input type="checkbox" checked aria-label="Select ORD-984210" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary"></td>
+                    <td class="px-4 py-3">
+                      <div class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">ORD-984210</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 9, 09:42 · 3 items</div>
+                    </td>
+                    <td class="px-4 py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Amazon US</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Split (2 nodes)</td>
+                    <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$348.50</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">Partial Fulfilment</span></td>
+                  </tr>
+
+                  <tr onclick="selectOrder(&#39;ORD-984209&#39;, &#39;Shopify Webstore&#39;, &#39;Store #14 (Ship-from-Store)&#39;, &#39;$189.00&#39;, &#39;Shipped&#39;)" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer">
+                    <td class="px-4 py-3"><input type="checkbox" aria-label="Select ORD-984209" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary"></td>
+                    <td class="px-4 py-3">
+                      <div class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">ORD-984209</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 9, 09:38 · 2 items</div>
+                    </td>
+                    <td class="px-4 py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Shopify Webstore</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Store #14 (NYC)</td>
+                    <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$189.00</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Shipped</span></td>
+                  </tr>
+
+                  <tr onclick="selectOrder(&#39;ORD-984208&#39;, &#39;Flipkart Assured&#39;, &#39;WH-BLR-02&#39;, &#39;$94.20&#39;, &#39;SLA At Risk&#39;)" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer">
+                    <td class="px-4 py-3"><input type="checkbox" aria-label="Select ORD-984208" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary"></td>
+                    <td class="px-4 py-3">
+                      <div class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">ORD-984208</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 9, 08:55 · 1 item</div>
+                    </td>
+                    <td class="px-4 py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Flipkart Assured</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">WH-BLR-02</td>
+                    <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$94.20</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">SLA At Risk</span></td>
+                  </tr>
+
+                  <tr onclick="selectOrder(&#39;ORD-984207&#39;, &#39;BOPIS (In-Store)&#39;, &#39;Store #08 (Boston)&#39;, &#39;$215.00&#39;, &#39;Ready for Pickup&#39;)" class="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high cursor-pointer">
+                    <td class="px-4 py-3"><input type="checkbox" aria-label="Select ORD-984207" class="rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary"></td>
+                    <td class="px-4 py-3">
+                      <div class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">ORD-984207</div>
+                      <div class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Dec 9, 08:41 · 4 items</div>
+                    </td>
+                    <td class="px-4 py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface">BOPIS (In-Store)</td>
+                    <td class="px-4 py-3 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Store #08 (Boston)</td>
+                    <td class="px-4 py-3 text-right font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$215.00</td>
+                    <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Ready for Pickup</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-4 py-3 border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between">
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Showing 1–4 of 4,812 orders</span>
+              <div class="flex items-center gap-2">
+                <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Previous</button>
+                <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Next</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Contextual Order Detail Drawer (4 cols) -->
+          <aside aria-label="Order detail drawer" class="xl:col-span-4 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-5">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="drawer-id" class="font-mono text-headline-sm text-light-on-surface dark:text-dark-on-surface font-bold">ORD-984210</h2>
+                  <span id="drawer-status" class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm whitespace-nowrap">Partial Fulfilment</span>
+                </div>
+                <p id="drawer-meta" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1">Amazon US · Split: WH-NJ-01 + Store #14</p>
+              </div>
+              <span id="drawer-total" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums">$348.50</span>
+            </div>
+
+            <!-- Order Lifecycle Timeline -->
+            <div class="flex flex-col gap-2.5">
+              <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Order Lifecycle</h3>
+              <ol class="flex flex-col gap-2 text-body-sm">
+                <li class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface"><span class="w-2 h-2 rounded-full bg-success"></span>Order Ingested &amp; Fraud Check</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">09:42</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface"><span class="w-2 h-2 rounded-full bg-success"></span>Split-Routed (2 Nodes)</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">09:43</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span class="flex items-center gap-2 text-light-on-surface dark:text-dark-on-surface font-medium"><span class="w-2 h-2 rounded-full bg-info"></span>Wave Picking (WH-NJ-01)</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">In Progress</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Line Items -->
+            <div class="flex flex-col gap-2.5">
+              <h3 class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase tracking-wider">Allocated Line Items</h3>
+              <div class="rounded border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Merino Wool Crewneck (M)</div>
+                    <div class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SKU-ACM-8841 · WH-NJ-01</div>
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">× 2</span>
+                </div>
+                <div class="p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Canvas Weekender Tote</div>
+                    <div class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">SKU-ACM-3012 · Store #14</div>
+                  </div>
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">× 1</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contextual Actions -->
+            <div class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-2 gap-2.5">
+              <button type="button" class="px-3 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-md">Re-route Node</button>
+              <button type="button" class="px-3 py-2 rounded bg-light-primary text-light-on-primary hover:opacity-90 font-label text-label-md">Force Allocate</button>
+              <button type="button" class="px-3 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high font-label text-label-md">Initiate Return</button>
+              <button type="button" class="px-3 py-2 rounded border border-light-error dark:border-dark-error text-light-error dark:text-dark-error hover:bg-light-error-container dark:hover:bg-dark-error-container font-label text-label-md">Cancel Order</button>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function selectOrder(id, channel, node, total, status) {
+      document.getElementById('drawer-id').textContent = id;
+      document.getElementById('drawer-meta').textContent = channel + ' · ' + node;
+      document.getElementById('drawer-total').textContent = total;
+      document.getElementById('drawer-status').textContent = status;
+    }
+  </script>
+
+
+</body></html>

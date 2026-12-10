@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration Console &amp; RBAC Matrix — Nexus SCM Cloud</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#1A73E8',
+        'brand-secondary': '#4285F4',
+        'success': '#34A853',
+        'on-success': '#2D2D2D',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#137333',
+        'warning': '#FBBC04',
+        'on-warning': '#202124',
+        'warning-container': '#FEF7E0',
+        'on-warning-container': '#AB5E00',
+        'error': '#EA4335',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCE8E6',
+        'on-error-container': '#C5221F',
+        'info': '#1A73E8',
+        'on-info': '#FFFFFF',
+        'info-container': '#E8F0FE',
+        'on-info-container': '#1967D2',
+        'tenant-blue': '#1A73E8',
+        'on-tenant-blue': '#FFFFFF',
+        'tenant-blue-surface': '#E8F0FE',
+        'tenant-green': '#1E8E3E',
+        'on-tenant-green': '#101010',
+        'tenant-green-surface': '#E6F4EA',
+        'tenant-purple': '#7B1FA2',
+        'on-tenant-purple': '#FFFFFF',
+        'tenant-purple-surface': '#F3E8FD',
+        'light-primary': '#1967D2',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E8F0FE',
+        'light-on-primary-container': '#174EA6',
+        'light-secondary': '#4285F4',
+        'light-on-secondary': '#212121',
+        'light-secondary-container': '#D2E3FC',
+        'light-on-secondary-container': '#174EA6',
+        'light-tertiary': '#202124',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E8EAED',
+        'light-on-tertiary-container': '#202124',
+        'light-error': '#D93025',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FCE8E6',
+        'light-on-error-container': '#A50E0E',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#202124',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E8EDF3',
+        'light-surface-container-high': '#E2E8F0',
+        'light-surface-container-highest': '#CBD5E1',
+        'light-on-surface': '#202124',
+        'light-surface-variant': '#E8EAED',
+        'light-on-surface-variant': '#5F6368',
+        'light-outline': '#70757A',
+        'light-outline-variant': '#DADCE0',
+        'light-inverse-surface': '#202124',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#8AB4F8',
+        'dark-primary': '#8AB4F8',
+        'dark-on-primary': '#062E6F',
+        'dark-primary-container': '#174EA6',
+        'dark-on-primary-container': '#D2E3FC',
+        'dark-secondary': '#669DF6',
+        'dark-on-secondary': '#062E6F',
+        'dark-secondary-container': '#1E3A5F',
+        'dark-on-secondary-container': '#D2E3FC',
+        'dark-tertiary': '#BDC1C6',
+        'dark-on-tertiary': '#202124',
+        'dark-tertiary-container': '#3C4043',
+        'dark-on-tertiary-container': '#E8EAED',
+        'dark-error': '#F28B82',
+        'dark-on-error': '#601410',
+        'dark-error-container': '#8C1D18',
+        'dark-on-error-container': '#F9DEDC',
+        'dark-background': '#202124',
+        'dark-on-background': '#E8EAED',
+        'dark-surface': '#202124',
+        'dark-surface-dim': '#171717',
+        'dark-surface-bright': '#3C4043',
+        'dark-surface-container-lowest': '#171717',
+        'dark-surface-container-low': '#242528',
+        'dark-surface-container': '#292A2D',
+        'dark-surface-container-high': '#35363A',
+        'dark-surface-container-highest': '#3C4043',
+        'dark-on-surface': '#E8EAED',
+        'dark-surface-variant': '#3C4043',
+        'dark-on-surface-variant': '#A5ABB0',
+        'dark-outline': '#9AA0A6',
+        'dark-outline-variant': '#3C4043',
+        'dark-inverse-surface': '#E8EAED',
+        'dark-inverse-on-surface': '#202124',
+        'dark-inverse-primary': '#1A73E8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="h-14 sticky top-0 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant px-4 lg:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="../nexus-executive-dashboard/NexusExecutiveDashboard.html" class="inline-flex items-center gap-1.5 text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+          <span>Dashboard</span>
+        </a>
+        <h1 class="font-headline text-headline-sm">Administration &amp; RBAC Permission Matrix</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" class="px-2.5 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Theme</button>
+        <button type="button" class="px-3.5 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md">Save Policy</button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 lg:p-6 max-w-6xl w-full mx-auto flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-headline text-headline-lg">Role-Based Access Control (RBAC) Matrix</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Granular permissions across enterprise modules, approval thresholds, and multi-tenant data isolation.</p>
+        </div>
+        <select aria-label="Select role" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-3 py-2 font-label text-label-md">
+          <option>Role: Regional Operations Director</option>
+          <option>Role: Warehouse Supervisor</option>
+          <option>Role: Finance Controller</option>
+        </select>
+      </div>
+
+      <section class="rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-high border-b border-light-outline-variant dark:border-dark-outline-variant">
+              <tr>
+                <th class="px-5 py-3 font-label text-label-md">Module</th>
+                <th class="px-4 py-3 text-center font-label text-label-md">View</th>
+                <th class="px-4 py-3 text-center font-label text-label-md">Create / Edit</th>
+                <th class="px-4 py-3 text-center font-label text-label-md">Approve</th>
+                <th class="px-4 py-3 text-center font-label text-label-md">Export</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <tr>
+                <td class="px-5 py-3 font-label text-label-lg">Order Management (OMS)</td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="OMS View" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="OMS Edit" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="OMS Approve" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="OMS Export" class="rounded text-light-primary"></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3 font-label text-label-lg">Warehouse Management (WMS)</td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="WMS View" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="WMS Edit" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="WMS Approve" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="WMS Export" class="rounded text-light-primary"></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3 font-label text-label-lg">Billing &amp; Reconciliation</td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="Billing View" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="Billing Edit" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="Billing Approve" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="Billing Export" class="rounded text-light-primary"></td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3 font-label text-label-lg">Tenant &amp; Security Policies</td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" checked aria-label="Security View" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="Security Edit" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="Security Approve" class="rounded text-light-primary"></td>
+                <td class="px-4 py-3 text-center"><input type="checkbox" aria-label="Security Export" class="rounded text-light-primary"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
