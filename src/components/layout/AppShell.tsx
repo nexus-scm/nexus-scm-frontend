@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -20,6 +20,7 @@ import {
   PanelLeftOpen,
   PanelRight,
   RotateCcw,
+  ScanLine,
   Search,
   Settings,
   Shield,
@@ -31,6 +32,7 @@ import {
   Warehouse,
   Webhook,
   X,
+  Zap,
 } from 'lucide-react';
 import { useApp, UserRole } from '../../app/AppContext';
 import { useTheme } from '../../theme/ThemeContext';
@@ -46,16 +48,34 @@ interface NavEntry {
 
 const NAV_ENTRIES: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/organization', label: 'Org Hierarchy', icon: <Building2 className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/orders', label: 'Orders (OMS)', icon: <ShoppingBag className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/orders/sourcing-rules', label: 'OMS Sourcing Rules', icon: <GitBranch className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/orders/atp-simulator', label: 'ATP & Buffers', icon: <Activity className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/orders/exceptions', label: 'CSR Exceptions', icon: <CheckSquare className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/inventory', label: 'Inventory (IMS)', icon: <Boxes className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/inventory/lot-recall', label: 'Lot Recall & QA Hold', icon: <Shield className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/warehouses', label: 'Warehouses (WMS)', icon: <Warehouse className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/warehouses/yard-dock', label: 'Yard & Dock', icon: <Truck className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/warehouses/replenishment', label: 'Replenishment & Slot', icon: <Boxes className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/warehouses/cross-dock', label: 'Cross-Dock & Kitting', icon: <Package className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/warehouses/cartonization', label: 'Cartonization & Load', icon: <Boxes className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/warehouses/labor', label: 'Labor Standards (LMS)', icon: <Users className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/scanning', label: 'Unified Scanning', icon: <ScanLine className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/logistics', label: 'Logistics (TMS)', icon: <Truck className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/logistics/freight-audit', label: 'Freight Audit & Claims', icon: <CreditCard className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/logistics/ndr-rto', label: 'NDR & RTO Control', icon: <RotateCcw className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/logistics/trade-compliance', label: 'Trade & E-Waybill', icon: <FileSpreadsheet className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/procurement', label: 'Procurement', icon: <FileSpreadsheet className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/suppliers', label: 'Suppliers', icon: <Activity className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/suppliers/asn', label: 'Supplier ASN Portal', icon: <FileSpreadsheet className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/catalog', label: 'Catalog (PIM)', icon: <Package className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/catalog/channel-health', label: 'Marketplace Sync', icon: <Activity className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/customers', label: 'Customers & Portals', icon: <Users className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/customers/endless-aisle', label: 'Endless Aisle & BORIS', icon: <ShoppingBag className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/returns', label: 'Returns', icon: <RotateCcw className="w-[18px] h-[18px]" />, section: 'Operations' },
   { to: '/billing', label: 'Billing & Reco', icon: <CreditCard className="w-[18px] h-[18px]" />, section: 'Operations' },
+  { to: '/billing/3pl-rates', label: '3PL Rate Cards', icon: <CreditCard className="w-[18px] h-[18px]" />, section: 'Operations' },
 
   { to: '/analytics', label: 'Analytics & Forecast', icon: <BarChart3 className="w-[18px] h-[18px]" />, section: 'Intelligence & Admin' },
   { to: '/analytics/builder', label: 'Dashboard Builder', icon: <LayoutDashboard className="w-[18px] h-[18px]" />, section: 'Intelligence & Admin' },
@@ -102,16 +122,35 @@ export const AppShell: React.FC = () => {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [simMenuOpen, setSimMenuOpen] = useState(false);
+  const simMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdOpen((o) => !o);
+      } else if (e.key === 'Escape') {
+        setSimMenuOpen(false);
+        setProfileMenuOpen(false);
+      }
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (simMenuRef.current && !simMenuRef.current.contains(target)) {
+        setSimMenuOpen(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+        setProfileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
   }, []);
 
   const filteredNav = useMemo(() => {
@@ -129,6 +168,13 @@ export const AppShell: React.FC = () => {
   const cmdResults = useMemo(() => {
     const q = cmdQuery.trim().toLowerCase();
     if (!q) return NAV_ENTRIES.slice(0, 8);
+    if (q.startsWith('ord-')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/orders'));
+    if (q.startsWith('sku-') || q.startsWith('gtin')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/inventory') || n.to.startsWith('/catalog'));
+    if (q.startsWith('po-') || q.startsWith('asn-')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/procurement') || n.to.startsWith('/suppliers'));
+    if (q.startsWith('wave-') || q.startsWith('tote-')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/warehouses') || n.to.startsWith('/scanning'));
+    if (q.startsWith('rma-')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/returns'));
+    if (q.startsWith('trl-') || q.startsWith('dock-')) return NAV_ENTRIES.filter((n) => n.to === '/warehouses/yard-dock');
+    if (q.startsWith('scn-')) return NAV_ENTRIES.filter((n) => n.to.startsWith('/scanning'));
     return NAV_ENTRIES.filter((n) => n.label.toLowerCase().includes(q) || n.to.toLowerCase().includes(q));
   }, [cmdQuery]);
 
@@ -282,6 +328,73 @@ export const AppShell: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {/* Live Demo Event Simulator */}
+            <div ref={simMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  setSimMenuOpen((o) => !o);
+                }}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container text-xs font-medium hover:border-brand-primary"
+                title="Trigger Simulated Operational Events"
+              >
+                <Zap className="w-3.5 h-3.5 text-brand-primary dark:text-dark-primary" />
+                <span className="hidden md:inline">Demo Events</span>
+              </button>
+              {simMenuOpen && (
+                <div className="absolute right-0 mt-2 w-64 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-1.5 z-50 text-xs">
+                  <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Live Simulation Triggers
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimMenuOpen(false);
+                      notify('Order Spike Simulated (UI Demo)', '+12 Amazon Prime & Shopify orders routed to WH-NJ-01.', 'info', true);
+                      navigate('/orders');
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                  >
+                    Simulate Order Spike (+12 Orders)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimMenuOpen(false);
+                      notify('ASN Arrival Simulated (UI Demo)', 'Trailer TRL-9921 checked in at DOCK-04.', 'success', true);
+                      navigate('/warehouses/yard-dock');
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                  >
+                    Simulate ASN Dock Arrival
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimMenuOpen(false);
+                      notify('Carrier NDR Alert (UI Demo)', 'Delhivery AWB DLV-8849201 flagged for re-attempt.', 'warning', true);
+                      navigate('/logistics/ndr-rto');
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                  >
+                    Simulate Carrier NDR Exception
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimMenuOpen(false);
+                      notify('Scan Workstation Ready (UI Demo)', 'Zebra DS3678 connected for barcode capture.', 'info', true);
+                      navigate('/scanning');
+                    }}
+                    className="w-full text-left px-2.5 py-2 rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
+                  >
+                    Launch Unified Scan Workstation
+                  </button>
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => navigate('/copilot')}
@@ -336,10 +449,13 @@ export const AppShell: React.FC = () => {
             </button>
 
             {/* User Profile Dropdown */}
-            <div className="relative">
+            <div ref={profileMenuRef} className="relative">
               <button
                 type="button"
-                onClick={() => setProfileMenuOpen((o) => !o)}
+                onClick={() => {
+                  setSimMenuOpen(false);
+                  setProfileMenuOpen((o) => !o);
+                }}
                 className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
               >
                 <div className="w-7 h-7 rounded-full bg-brand-primary text-white flex items-center justify-center text-xs font-semibold">

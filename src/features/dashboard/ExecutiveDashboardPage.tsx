@@ -23,7 +23,15 @@ export const ExecutiveDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d');
 
-  const multiplier = dateRange === '7d' ? 0.25 : dateRange === '90d' ? 2.8 : 1;
+  const wsScale = activeWorkspace.id === 'ws-2' ? 0.42 : activeWorkspace.id === 'ws-3' ? 1.65 : 1;
+  const wsSla = activeWorkspace.id === 'ws-2' ? '97.4%' : activeWorkspace.id === 'ws-3' ? '99.3%' : '98.9%';
+  const wsChannelNote =
+    activeWorkspace.id === 'ws-2'
+      ? 'Across 2 D2C channels'
+      : activeWorkspace.id === 'ws-3'
+      ? 'Across 18 active 3PL clients'
+      : 'Across 4 active channels';
+  const multiplier = (dateRange === '7d' ? 0.25 : dateRange === '90d' ? 2.8 : 1) * wsScale;
 
   return (
     <div className="space-y-6">
@@ -70,7 +78,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
           value={`$${(3.12 * multiplier).toFixed(2)}M`}
           delta="+12.4%"
           trend="up"
-          subtitle="Across 4 active channels"
+          subtitle={wsChannelNote}
           icon={<TrendingUp className="w-4 h-4" />}
         />
         <KpiCard
@@ -78,12 +86,12 @@ export const ExecutiveDashboardPage: React.FC = () => {
           value={Math.round(1842 * multiplier).toLocaleString()}
           delta="+4.1%"
           trend="up"
-          subtitle="14 SLA alerts in US-East"
+          subtitle={`Active tenant: ${activeWorkspace.code}`}
           icon={<ShoppingBag className="w-4 h-4" />}
         />
         <KpiCard
           title="Perfect Order SLA"
-          value="98.9%"
+          value={wsSla}
           delta="+0.5%"
           trend="up"
           subtitle="Target: 98.5% enterprise SLA"

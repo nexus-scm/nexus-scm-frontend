@@ -168,3 +168,78 @@ export const auditApi = {
   list: (category?: string, page = 0, size = 25) =>
     unwrap(apiClient.get<ApiResponse<PageResponse<AuditEventDto>>>('/audit/logs', { params: { category: category || undefined, page, size } })),
 };
+
+export const omsIntelligenceApi = {
+  listSourcingRules: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/oms/sourcing-rules')),
+  createSourcingRule: (payload: { name: string; scope: string; safetyBufferPct?: number; maxSplitShipments?: number }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/oms/sourcing-rules', payload)),
+  toggleSourcingRule: (id: string) => unwrap(apiClient.patch<ApiResponse<unknown>>(`/oms/sourcing-rules/${id}/toggle`)),
+  listChannelBuffers: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/oms/channel-buffers')),
+  simulateAtp: (payload: { sku: string; quantity: number; destinationZip: string; channel: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/oms/atp/simulate', payload)),
+  listExceptions: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/oms/exceptions')),
+  updateExceptionAddress: (id: string, shippingAddress: string) =>
+    unwrap(apiClient.patch<ApiResponse<unknown>>(`/oms/exceptions/${id}/address`, { shippingAddress })),
+  routeDropShip: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/oms/exceptions/${id}/dropship`)),
+};
+
+export const wmsExecutionApi = {
+  listYardDock: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/wms/yard-dock')),
+  checkInTrailer: (payload: { doorCode?: string; trailerCarrier: string; directionRef: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/wms/yard-dock', payload)),
+  assignDockDoor: (id: string, doorCode: string) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>(`/wms/yard-dock/${id}/assign-door`, { doorCode })),
+  listReplenishment: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/wms/replenishment')),
+  releaseReplenishment: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/wms/replenishment/${id}/release`)),
+  listCrossDock: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/wms/cross-dock')),
+  executeCrossDock: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/wms/cross-dock/${id}/execute`)),
+  listKitting: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/wms/kitting')),
+  createKitOrder: (payload: { kitSku: string; componentsDesc?: string; targetQty: number; vasType?: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/wms/kitting', payload)),
+  completeKitOrder: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/wms/kitting/${id}/complete`)),
+};
+
+export const scanningApi = {
+  listEvents: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/scanning/events')),
+  recordScan: (payload: { barcode: string; workflowMode?: string; sku?: string; locationCode?: string; deviceCode?: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/scanning/events', payload)),
+  listDevices: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/scanning/devices')),
+  pairDevice: (payload: { model: string; warehouseCode?: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/scanning/devices', payload)),
+  updateDevice: (id: string, payload: { autoEnter?: boolean; beepVolume?: string }) =>
+    unwrap(apiClient.patch<ApiResponse<unknown>>(`/scanning/devices/${id}`, payload)),
+};
+
+export const lotRecallApi = {
+  traceLot: (lotNumber: string) => unwrap(apiClient.get<ApiResponse<unknown[]>>(`/inventory/lots/${lotNumber}/quarantines`)),
+  quarantineLot: (lotNumber: string, payload: { sku: string; reason?: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>(`/inventory/lots/${lotNumber}/quarantine`, payload)),
+};
+
+export const logisticsExtApi = {
+  listFreightAudit: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/logistics/freight-audit')),
+  fileFreightClaim: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/logistics/freight-audit/${id}/claim`)),
+  approveFreightInvoice: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/logistics/freight-audit/${id}/approve`)),
+  listNdr: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/logistics/ndr')),
+  scheduleNdrReattempt: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/logistics/ndr/${id}/reattempt`)),
+  convertNdrToRto: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/logistics/ndr/${id}/rto`)),
+  listTradeDocs: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/logistics/trade-docs')),
+  generateEwaybill: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/logistics/trade-docs/${id}/ewaybill`)),
+};
+
+export const marketplaceListingsApi = {
+  list: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/marketplaces/listings')),
+  resync: (id: string) => unwrap(apiClient.post<ApiResponse<unknown>>(`/marketplaces/listings/${id}/resync`)),
+};
+
+export const threePlRateCardsApi = {
+  list: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/3pl/rate-cards')),
+  create: (payload: { clientName: string; storagePalletDay?: number; inboundPerCarton?: number; pickPackOrder?: number; vasLabel?: number }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/3pl/rate-cards', payload)),
+};
+
+export const supplierAsnApi = {
+  list: () => unwrap(apiClient.get<ApiResponse<unknown[]>>('/procurement/asn')),
+  submit: (payload: { poNumber: string; destination: string; units: number; cartons: number; carrier: string; etaDate: string }) =>
+    unwrap(apiClient.post<ApiResponse<unknown>>('/procurement/asn', payload)),
+};
