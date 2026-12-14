@@ -1,14 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_RETURNS } from '../../mocks/scmData';
 import type { ReturnRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { returnsApi } from '../../api/services';
 
 export const ReturnsPage: React.FC = () => {
   const { notify } = useApp();
   const [returns, setReturns] = useState<ReturnRecord[]>(MOCK_RETURNS);
+
+  useEffect(() => {
+    returnsApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setReturns(res.content.map((r) => ({
+            id: r.id,
+            rmaNumber: r.rmaNumber,
+            orderNumber: r.orderId,
+            sku: r.sku,
+            qty: r.quantity || 1,
+            reason: r.reason || 'Return request',
+            qcStatus: r.status === 'QC_PASSED' || r.status === 'RESTOCKED' ? 'PASSED' : r.status === 'QC_FAILED' ? 'FAILED' : 'PENDING',
+            refundAmount: r.refundAmount,
+            status: (r.status as ReturnRecord['status']) || 'REQUESTED',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<ReturnRecord>[] = [
     { key: 'rma', header: 'RMA #', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.rmaNumber}</span> },
@@ -26,9 +47,14 @@ export const ReturnsPage: React.FC = () => {
         r.qcStatus === 'PENDING' ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setReturns((p) => p.map((x) => (x.id === r.id ? { ...x, qcStatus: 'PASSED', status: 'RESTOCKED' } : x)));
-              notify('QC Passed & Restocked (UI Demo)', `${r.rmaNumber} restocked into IMS.`, 'success', true);
+              try {
+                await returnsApi.inspectQc(r.id, true);
+                notify('QC Passed & Restocked', `${r.rmaNumber} restocked into IMS.`, 'success', false);
+              } catch {
+                notify('QC Passed & Restocked (UI Demo)', `${r.rmaNumber} restocked into IMS.`, 'success', true);
+              }
             }}
             className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
           >

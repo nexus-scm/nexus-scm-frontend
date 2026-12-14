@@ -17,6 +17,7 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { scanningApi } from '../../api/services';
 
 const SCAN_TABS = [
   { to: '/scanning', label: 'Scan Workstation', end: true },
@@ -62,7 +63,7 @@ export const ScanWorkstationPage: React.FC = () => {
     { id: 'sc-3', ts: '00:07:05', barcode: '097855178921', sku: 'SKU-MXM3S-BLK · Logitech MX Master 3S', loc: 'FP-A-03-04', device: 'Zebra DS3678', status: 'VERIFIED' },
   ]);
 
-  const handleScan = (e: React.FormEvent) => {
+  const handleScan = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = barcode.trim();
     if (!code) return;
@@ -78,7 +79,12 @@ export const ScanWorkstationPage: React.FC = () => {
       },
       ...p,
     ]);
-    notify('Barcode Scanned (UI Demo)', `Decoded ${code} on Zebra DS3678.`, 'success', true);
+    try {
+      await scanningApi.recordScan({ barcode: code, workflowMode: 'WORKSTATION', deviceCode: 'Zebra DS3678' });
+      notify('Barcode Scanned', `Decoded ${code} on Zebra DS3678.`, 'success', false);
+    } catch {
+      notify('Barcode Scanned (UI Demo)', `Decoded ${code} on Zebra DS3678.`, 'success', true);
+    }
     setBarcode('');
   };
 
@@ -676,7 +682,7 @@ export const ScanDeviceManagementPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Pair New Scan Device" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const id = `SCN-NJ-${Math.floor(100 + Math.random() * 899)}`;
             setDevices((p) => [
@@ -685,8 +691,13 @@ export const ScanDeviceManagementPage: React.FC = () => {
             ]);
             setSelectedId(id);
             setModalOpen(false);
+            try {
+              await scanningApi.pairDevice({ model: newModel || 'Zebra DS3678', warehouseCode: 'WH-NJ-01' });
+              notify('Scanner Paired', `${id} registered to WH-NJ-01.`, 'success', false);
+            } catch {
+              notify('Scanner Paired (UI Demo)', `${id} registered to WH-NJ-01.`, 'success', true);
+            }
             setNewModel('');
-            notify('Scanner Paired (UI Demo)', `${id} registered to WH-NJ-01.`, 'success', true);
           }}
           className="space-y-4"
         >

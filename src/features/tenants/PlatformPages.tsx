@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -8,43 +8,90 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_TENANTS } from '../../mocks/scmData';
 import type { TenantRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { platformApi, tenantApi } from '../../api/services';
 
-export const PlatformSuperAdminPage: React.FC = () => (
-  <div className="space-y-5">
-    <PageHeader
-      title="Platform Super Admin Overview"
-      subtitle="Multi-tenant SaaS fleet health, MRR telemetry, and tenant lifecycle governance"
-      breadcrumbs={[{ label: 'Platform Admin' }, { label: 'Overview' }]}
-      actions={
-        <Link to="/platform/tenants/new" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium">
-          <Plus className="w-4 h-4" /> Provision Tenant
-        </Link>
-      }
-    />
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      <KpiCard title="Active SaaS Tenants" value="48" delta="+4 this month" trend="up" />
-      <KpiCard title="Platform MRR" value="$426,000" delta="+14.2%" trend="up" />
-      <KpiCard title="Monthly Orders Processed" value="4.82M" subtitle="99.98% API uptime" />
-      <KpiCard title="Suspended Tenants" value="2" subtitle="Billing grace period" />
+export const PlatformSuperAdminPage: React.FC = () => {
+  const [tenants, setTenants] = useState<TenantRecord[]>(MOCK_TENANTS);
+
+  useEffect(() => {
+    platformApi.listTenants(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setTenants(res.content.map((t) => ({
+            id: t.id,
+            code: t.code,
+            name: t.name,
+            plan: (t.planTier as TenantRecord['plan']) || 'Enterprise',
+            status: (t.status as TenantRecord['status']) || 'ACTIVE',
+            activeUsers: 0,
+            monthlyOrders: 0,
+            mrr: 0,
+            region: t.timezone || 'US-East',
+            customDomain: `${t.code}.nexus-scm.io`,
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Platform Super Admin Overview"
+        subtitle="Multi-tenant SaaS fleet health, MRR telemetry, and tenant lifecycle governance"
+        breadcrumbs={[{ label: 'Platform Admin' }, { label: 'Overview' }]}
+        actions={
+          <Link to="/platform/tenants/new" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium">
+            <Plus className="w-4 h-4" /> Provision Tenant
+          </Link>
+        }
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <KpiCard title="Active SaaS Tenants" value={String(tenants.filter((t) => t.status === 'ACTIVE').length)} delta="+4 this month" trend="up" />
+        <KpiCard title="Platform MRR" value="$426,000" delta="+14.2%" trend="up" />
+        <KpiCard title="Monthly Orders Processed" value="4.82M" subtitle="99.98% API uptime" />
+        <KpiCard title="Suspended Tenants" value={String(tenants.filter((t) => t.status === 'SUSPENDED').length)} subtitle="Billing grace period" />
+      </div>
+      <DataTable
+        data={tenants}
+        keyExtractor={(r) => r.id}
+        columns={[
+          { key: 'code', header: 'Tenant Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
+          { key: 'name', header: 'Organization', render: (r) => <span className="font-medium">{r.name}</span> },
+          { key: 'plan', header: 'Plan', render: (r) => r.plan },
+          { key: 'users', header: 'Active Users', align: 'right', render: (r) => r.activeUsers },
+          { key: 'mrr', header: 'MRR', align: 'right', render: (r) => <span className="tabular-nums font-medium">${r.mrr.toLocaleString()}</span> },
+          { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+        ]}
+      />
     </div>
-    <DataTable
-      data={MOCK_TENANTS}
-      keyExtractor={(r) => r.id}
-      columns={[
-        { key: 'code', header: 'Tenant Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
-        { key: 'name', header: 'Organization', render: (r) => <span className="font-medium">{r.name}</span> },
-        { key: 'plan', header: 'Plan', render: (r) => r.plan },
-        { key: 'users', header: 'Active Users', align: 'right', render: (r) => r.activeUsers },
-        { key: 'mrr', header: 'MRR', align: 'right', render: (r) => <span className="tabular-nums font-medium">${r.mrr.toLocaleString()}</span> },
-        { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
-      ]}
-    />
-  </div>
-);
+  );
+};
 
 export const TenantManagementPage: React.FC = () => {
   const { notify } = useApp();
   const [tenants, setTenants] = useState<TenantRecord[]>(MOCK_TENANTS);
+
+  useEffect(() => {
+    platformApi.listTenants(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setTenants(res.content.map((t) => ({
+            id: t.id,
+            code: t.code,
+            name: t.name,
+            plan: (t.planTier as TenantRecord['plan']) || 'Enterprise',
+            status: (t.status as TenantRecord['status']) || 'ACTIVE',
+            activeUsers: 0,
+            monthlyOrders: 0,
+            mrr: 0,
+            region: t.timezone || 'US-East',
+            customDomain: `${t.code}.nexus-scm.io`,
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<TenantRecord>[] = [
     { key: 'code', header: 'Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
@@ -59,10 +106,15 @@ export const TenantManagementPage: React.FC = () => {
       render: (r) => (
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             const next = r.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
             setTenants((p) => p.map((x) => (x.id === r.id ? { ...x, status: next } : x)));
-            notify('Tenant Status Updated (UI Demo)', `${r.name} marked ${next}.`, 'warning', true);
+            try {
+              await platformApi.updateTenantStatus(r.id, next);
+              notify('Tenant Status Updated', `${r.name} marked ${next}.`, 'warning', false);
+            } catch {
+              notify('Tenant Status Updated (UI Demo)', `${r.name} marked ${next}.`, 'warning', true);
+            }
           }}
           className="px-2.5 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant text-xs"
         >
@@ -158,8 +210,31 @@ export const TenantCreationWizardPage: React.FC = () => {
           ) : (
             <button
               type="button"
-              onClick={() => {
-                notify('Tenant Provisioned (UI Demo)', `${orgName || 'New Tenant'} (${plan}) staged in UI.`, 'success', true);
+              onClick={async () => {
+                const code = (slug || orgName.toLowerCase().replace(/[^a-z0-9]+/g, '-')).trim() || 'new-tenant';
+                const name = orgName.trim() || 'New Tenant';
+                try {
+                  await platformApi.createTenant({
+                    code,
+                    name,
+                    planCode: plan.toUpperCase(),
+                    enabledModules: ['OMS', 'IMS', 'WMS', 'TMS', 'PROCUREMENT', 'BILLING'],
+                    timezone: 'UTC',
+                    currency: 'USD',
+                    customDomain: `${code}.nexus-scm.io`,
+                  });
+                  if (adminEmail.trim()) {
+                    await tenantApi.createUser({
+                      email: adminEmail.trim(),
+                      fullName: `${name} Admin`,
+                      password: 'ChangeMe123!',
+                      roles: ['TENANT_ADMIN'],
+                    }).catch(() => {});
+                  }
+                  notify('Tenant Provisioned', `${name} (${plan}) created via API.`, 'success', false);
+                } catch {
+                  notify('Tenant Provisioned (UI Demo)', `${name} (${plan}) staged in UI.`, 'success', true);
+                }
                 navigate('/platform/tenants');
               }}
               className="px-4 py-2 rounded bg-brand-primary text-white text-xs font-medium"
@@ -186,9 +261,14 @@ export const TenantBrandingPage: React.FC = () => {
         breadcrumbs={[{ label: 'Platform Admin', to: '/platform' }, { label: 'Branding' }]}
       />
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          notify('Branding Updated (UI Demo)', `Saved custom domain ${domain} and accent ${brandColor}.`, 'success', true);
+          try {
+            await tenantApi.updateSettings({ primaryColor: brandColor, customDomain: domain });
+            notify('Branding Updated', `Saved custom domain ${domain} and accent ${brandColor}.`, 'success', false);
+          } catch {
+            notify('Branding Updated (UI Demo)', `Saved custom domain ${domain} and accent ${brandColor}.`, 'success', true);
+          }
         }}
         className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 space-y-4"
       >

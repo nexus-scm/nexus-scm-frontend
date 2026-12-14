@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
@@ -7,6 +7,7 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_SUPPLIERS } from '../../mocks/scmData';
 import type { SupplierRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { supplierApi } from '../../api/services';
 
 export const SuppliersPage: React.FC = () => {
   const { notify } = useApp();
@@ -15,6 +16,26 @@ export const SuppliersPage: React.FC = () => {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [leadTimeDays, setLeadTimeDays] = useState(10);
+
+  useEffect(() => {
+    supplierApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setSuppliers(res.content.map((s) => ({
+            id: s.id,
+            code: s.code,
+            name: s.name,
+            category: 'General',
+            leadTimeDays: s.leadTimeDays,
+            onTimePct: 97.5,
+            qualityScore: 98.0,
+            activePos: 0,
+            status: 'ACTIVE',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<SupplierRecord>[] = [
     { key: 'code', header: 'Vendor Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
@@ -42,13 +63,19 @@ export const SuppliersPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Register New Supplier" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            setSuppliers((p) => [{ id: `sup-${Date.now()}`, code: code.toUpperCase(), name, category: 'General', leadTimeDays, onTimePct: 95.0, qualityScore: 98.0, activePos: 0, status: 'ACTIVE' }, ...p]);
+            const upperCode = code.toUpperCase();
+            setSuppliers((p) => [{ id: `sup-${Date.now()}`, code: upperCode, name, category: 'General', leadTimeDays, onTimePct: 95.0, qualityScore: 98.0, activePos: 0, status: 'ACTIVE' }, ...p]);
             setModalOpen(false);
+            try {
+              await supplierApi.create({ code: upperCode, name, leadTimeDays });
+              notify('Supplier Added', `${name} saved to vendor directory.`, 'success', false);
+            } catch {
+              notify('Supplier Added (UI Demo)', `${name} added to vendor directory.`, 'success', true);
+            }
             setCode('');
             setName('');
-            notify('Supplier Added (UI Demo)', `${name} added to vendor directory.`, 'success', true);
           }}
           className="space-y-4"
         >

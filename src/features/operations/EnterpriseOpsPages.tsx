@@ -16,6 +16,7 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { omsIntelligenceApi, supplierAsnApi } from '../../api/services';
 
 /* -------------------------------------------------------------------------- */
 /* 1. Organization & Master Data Hierarchy                                    */
@@ -444,9 +445,14 @@ export const OmsSourcingRulesPage: React.FC = () => {
             <div className="flex gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   setRules((prev) => prev.map((r) => (r.id === selected.id ? { ...r, active: !r.active } : r)));
-                  notify('Sourcing Rule Updated (UI Demo)', `${selected.code} toggled.`, 'info', true);
+                  try {
+                    await omsIntelligenceApi.toggleSourcingRule(selected.id);
+                    notify('Sourcing Rule Updated', `${selected.code} toggled.`, 'info', false);
+                  } catch {
+                    notify('Sourcing Rule Updated (UI Demo)', `${selected.code} toggled.`, 'info', true);
+                  }
                 }}
                 className="flex-1 py-2 rounded border border-light-outline-variant dark:border-dark-outline-variant text-xs font-medium"
               >
@@ -466,7 +472,7 @@ export const OmsSourcingRulesPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Create OMS Sourcing Rule" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const created: SourcingRule = {
               id: `sr-${Date.now()}`,
@@ -484,9 +490,14 @@ export const OmsSourcingRulesPage: React.FC = () => {
             setRules((p) => [...p, created]);
             setSelectedId(created.id);
             setModalOpen(false);
+            try {
+              await omsIntelligenceApi.createSourcingRule({ name: ruleName, scope: ruleScope || 'All Channels · US', safetyBufferPct: 5, maxSplitShipments: 2 });
+              notify('Rule Created', `${created.name} saved to OMS.`, 'success', false);
+            } catch {
+              notify('Rule Created (UI Demo)', `${created.name} added to priority matrix.`, 'success', true);
+            }
             setRuleName('');
             setRuleScope('');
-            notify('Rule Created (UI Demo)', `${created.name} added to priority matrix.`, 'success', true);
           }}
           className="space-y-4"
         >
@@ -541,7 +552,7 @@ export const SupplierAsnPortalPage: React.FC = () => {
 
   const selected = items.find((x) => x.id === selectedId) ?? items[0];
 
-  const handleSubmitAsn = (e: React.FormEvent) => {
+  const handleSubmitAsn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selected) return;
     const generatedAsn = `ASN-${Math.floor(88300 + Math.random() * 600)}`;
@@ -553,7 +564,12 @@ export const SupplierAsnPortalPage: React.FC = () => {
           : x,
       ),
     );
-    notify('GS1 SSCC-18 ASN Submitted (UI Demo)', `${generatedAsn} linked to ${selected.poNumber}.`, 'success', true);
+    try {
+      await supplierAsnApi.submit({ poNumber: selected.poNumber, destination: selected.destination, units: selected.units, cartons, carrier, etaDate: eta });
+      notify('GS1 SSCC-18 ASN Submitted', `${generatedAsn} linked to ${selected.poNumber}.`, 'success', false);
+    } catch {
+      notify('GS1 SSCC-18 ASN Submitted (UI Demo)', `${generatedAsn} linked to ${selected.poNumber}.`, 'success', true);
+    }
   };
 
   return (

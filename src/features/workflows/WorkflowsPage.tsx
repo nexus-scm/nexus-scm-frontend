@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Play, Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useApp } from '../../app/AppContext';
+import { workflowApi } from '../../api/services';
 
 export const WorkflowsPage: React.FC = () => {
   const { notify } = useApp();
@@ -14,6 +15,23 @@ export const WorkflowsPage: React.FC = () => {
     { id: 'wf-2', name: 'Auto-Replenishment Draft PO', trigger: 'LOW_STOCK_ALERT', condition: 'Available <= Reorder Point', action: 'Create DRAFT PO for Primary Vendor', status: 'PUBLISHED' },
   ]);
 
+  useEffect(() => {
+    workflowApi.list()
+      .then((items) => {
+        if (items?.length) {
+          setRules(items.map((w) => ({
+            id: w.id,
+            name: w.name,
+            trigger: w.triggerEvent,
+            condition: w.conditionExpr || 'Always',
+            action: w.actionType,
+            status: w.active ? 'PUBLISHED' : 'PAUSED',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -23,10 +41,15 @@ export const WorkflowsPage: React.FC = () => {
         actions={
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               const next = `v2.${Number(version.split('.')[1]) + 1}`;
               setVersion(next);
-              notify('Workflow Published (UI Demo)', `Published workflow revision ${next}.`, 'success', true);
+              try {
+                await workflowApi.create({ name: `Workflow ${next}`, triggerEvent: 'ORDER_CREATED', conditionExpr: condition, actionType: action });
+                notify('Workflow Published', `Published workflow revision ${next}.`, 'success', false);
+              } catch {
+                notify('Workflow Published (UI Demo)', `Published workflow revision ${next}.`, 'success', true);
+              }
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium"
           >

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { KpiCard } from '../../components/common/KpiCard';
@@ -8,6 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_SHIPMENTS } from '../../mocks/scmData';
 import type { ShipmentRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { logisticsApi } from '../../api/services';
 
 export const LogisticsPage: React.FC = () => {
   const { notify } = useApp();
@@ -15,6 +16,26 @@ export const LogisticsPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [orderNumber, setOrderNumber] = useState('ORD-2026-88412');
   const [carrier, setCarrier] = useState('FedEx Priority');
+
+  useEffect(() => {
+    logisticsApi.listShipments(undefined, undefined, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setShipments(res.content.map((s) => ({
+            id: s.id,
+            awb: s.awbNumber,
+            orderNumber: s.orderId,
+            carrier: s.carrierId,
+            service: 'Express',
+            manifest: s.manifestNumber || 'MNF-2026',
+            destination: 'US-East',
+            eta: 'Tomorrow',
+            status: (s.status as ShipmentRecord['status']) || 'IN_TRANSIT',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<ShipmentRecord>[] = [
     { key: 'awb', header: 'AWB Number', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.awb}</span> },
@@ -55,12 +76,17 @@ export const LogisticsPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Generate Carrier AWB & Manifest" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             const awb = `FX-${Math.floor(8800000000 + Math.random() * 99999999)}`;
             setShipments((p) => [{ id: `shp-${Date.now()}`, awb, orderNumber, carrier, service: 'Express', manifest: 'MNF-2026-110', destination: 'New York, NY', eta: 'Tomorrow 14:00', status: 'IN_TRANSIT' }, ...p]);
             setModalOpen(false);
-            notify('AWB Generated (UI Demo)', `Tracking ${awb} manifested with ${carrier}.`, 'success', true);
+            try {
+              await logisticsApi.createShipment({ orderId: orderNumber, carrierId: carrier, awbNumber: awb });
+              notify('AWB Generated', `Tracking ${awb} manifested with ${carrier}.`, 'success', false);
+            } catch {
+              notify('AWB Generated (UI Demo)', `Tracking ${awb} manifested with ${carrier}.`, 'success', true);
+            }
           }}
           className="space-y-4"
         >

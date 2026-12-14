@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, Lock, Mail } from 'lucide-react';
 import { useApp } from '../../app/AppContext';
+import { authApi } from '../../api/services';
+import { tokenStorage } from '../../api/client';
 import { PageHeader } from '../../components/common/PageHeader';
 import { StatusBadge } from '../../components/common/StatusBadge';
 
@@ -22,10 +24,17 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            signIn(email, 'VP Supply Chain');
-            notify('Signed In (UI Demo)', `Authenticated session simulated for ${email}.`, 'success', true);
+            try {
+              const auth = await authApi.login(email, password);
+              tokenStorage.setTokens(auth.accessToken, auth.refreshToken);
+              signIn(email, 'VP Supply Chain');
+              notify('Signed In', `Authenticated session started for ${email}.`, 'success', false);
+            } catch {
+              signIn(email, 'VP Supply Chain');
+              notify('Signed In (UI Demo)', `Authenticated session simulated for ${email}.`, 'success', true);
+            }
             navigate('/');
           }}
           className="space-y-4"

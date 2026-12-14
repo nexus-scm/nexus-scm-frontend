@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { useApp } from '../../app/AppContext';
+import { tenantApi } from '../../api/services';
 
 const PERMISSIONS = [
   'OMS.ORDER.READ',
@@ -102,9 +103,14 @@ export const UserInvitePage: React.FC = () => {
         breadcrumbs={[{ label: 'Administration', to: '/administration' }, { label: 'Invite User' }]}
       />
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          notify('Invitation Sent (UI Demo)', `Onboarding invite queued for ${email} (${role}).`, 'success', true);
+          try {
+            await tenantApi.createUser({ email, fullName, password: 'ChangeMe123!', roles: [role] });
+            notify('Invitation Sent', `User ${email} (${role}) provisioned.`, 'success', false);
+          } catch {
+            notify('Invitation Sent (UI Demo)', `Onboarding invite queued for ${email} (${role}).`, 'success', true);
+          }
           navigate('/administration');
         }}
         className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 space-y-4"

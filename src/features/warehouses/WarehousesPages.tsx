@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -9,8 +9,31 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_GRNS, MOCK_WAREHOUSES, MOCK_WAVES } from '../../mocks/scmData';
 import type { InboundGrn, PickingWave, WarehouseNode } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { warehouseApi } from '../../api/services';
 
 export const WmsControlTowerPage: React.FC = () => {
+  const [warehouses, setWarehouses] = useState<WarehouseNode[]>(MOCK_WAREHOUSES);
+
+  useEffect(() => {
+    warehouseApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setWarehouses(res.content.map((w) => ({
+            id: w.id,
+            code: w.code,
+            name: w.name,
+            region: 'US-East',
+            utilizationPct: 78,
+            activeWaves: 4,
+            openGrns: 0,
+            pickRatePerHr: 165,
+            status: 'HEALTHY',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const columns: ColumnDef<WarehouseNode>[] = [
     { key: 'code', header: 'Facility Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
     { key: 'name', header: 'Warehouse', render: (r) => <span className="font-medium">{r.name}</span> },
@@ -50,7 +73,7 @@ export const WmsControlTowerPage: React.FC = () => {
       </div>
 
       <DataTable
-        data={MOCK_WAREHOUSES}
+        data={warehouses}
         columns={columns}
         keyExtractor={(r) => r.id}
         searchPlaceholder="Search warehouse code or region..."
@@ -125,9 +148,14 @@ export const WmsWavePickingPage: React.FC = () => {
         r.status === 'NEW' ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setWaves((prev) => prev.map((w) => (w.id === r.id ? { ...w, status: 'PICKING', progressPct: 15 } : w)));
-              notify('Wave Released (UI Demo)', `${r.waveNumber} dispatched to RF scanners.`, 'success', true);
+              try {
+                await warehouseApi.releaseWave(r.warehouse, r.id);
+                notify('Wave Released', `${r.waveNumber} dispatched to RF scanners.`, 'success', false);
+              } catch {
+                notify('Wave Released (UI Demo)', `${r.waveNumber} dispatched to RF scanners.`, 'success', true);
+              }
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-primary text-white text-xs font-medium"
           >

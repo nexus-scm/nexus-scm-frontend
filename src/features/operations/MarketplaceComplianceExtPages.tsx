@@ -13,6 +13,7 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { logisticsExtApi, marketplaceListingsApi, threePlRateCardsApi } from '../../api/services';
 
 /* -------------------------------------------------------------------------- */
 /* 1. Marketplace Listing Health & Price/Catalog Sync                         */
@@ -76,9 +77,14 @@ export const MarketplaceCatalogHealthPage: React.FC = () => {
                     {l.status === 'SYNC_ERROR' && (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           setListings((p) => p.map((x) => (x.id === l.id ? { ...x, errorMsg: '—', status: 'SYNCED' } : x)));
-                          notify('Listing Re-Synced (UI Demo)', `${l.sku} published to ${l.channel}.`, 'success', true);
+                          try {
+                            await marketplaceListingsApi.resync(l.id);
+                            notify('Listing Re-Synced', `${l.sku} published to ${l.channel}.`, 'success', false);
+                          } catch {
+                            notify('Listing Re-Synced (UI Demo)', `${l.sku} published to ${l.channel}.`, 'success', true);
+                          }
                         }}
                         className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                       >
@@ -169,15 +175,20 @@ export const ThreePlRateCardsPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Create 3PL Client Rate Card" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             setRateCards((p) => [
               { id: `rc-${Date.now()}`, client: clientName, storagePalletDay: 1.35, inboundPerCarton: 0.9, pickPackOrder: 2.25, vasLabel: 0.35, accruedMonth: 0, status: 'ACTIVE' },
               ...p,
             ]);
             setModalOpen(false);
+            try {
+              await threePlRateCardsApi.create({ clientName, storagePalletDay: 1.35, inboundPerCarton: 0.9, pickPackOrder: 2.25, vasLabel: 0.35 });
+              notify('Rate Card Created', `${clientName} rate schedule activated.`, 'success', false);
+            } catch {
+              notify('Rate Card Created (UI Demo)', `${clientName} rate schedule activated.`, 'success', true);
+            }
             setClientName('');
-            notify('Rate Card Created (UI Demo)', `${clientName} rate schedule activated.`, 'success', true);
           }}
           className="space-y-4"
         >
@@ -241,10 +252,15 @@ export const TradeComplianceDocsPage: React.FC = () => {
                     {d.ewaybill === 'PENDING' ? (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           const code = `EWB-${Math.floor(88500000 + Math.random() * 999999)}`;
                           setDocs((p) => p.map((x) => (x.id === d.id ? { ...x, ewaybill: code, status: 'CLEARED' } : x)));
-                          notify('E-Waybill Generated (UI Demo)', `${code} attached to ${d.shipment}.`, 'success', true);
+                          try {
+                            await logisticsExtApi.generateEwaybill(d.id);
+                            notify('E-Waybill Generated', `${code} attached to ${d.shipment}.`, 'success', false);
+                          } catch {
+                            notify('E-Waybill Generated (UI Demo)', `${code} attached to ${d.shipment}.`, 'success', true);
+                          }
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                       >

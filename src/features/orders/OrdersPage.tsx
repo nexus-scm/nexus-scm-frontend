@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +12,7 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_ORDERS } from '../../mocks/scmData';
 import type { SalesOrder } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { ordersApi } from '../../api/services';
 
 const createOrderSchema = z.object({
   customer: z.string().min(2, 'Customer name is required'),
@@ -32,6 +33,28 @@ export const OrdersPage: React.FC = () => {
   const [selectedOrder, setSelectedOrder] = useState<SalesOrder | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
 
+  useEffect(() => {
+    ordersApi.list(undefined, 0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setOrders(res.content.map((o) => ({
+            id: o.id,
+            orderNumber: o.orderNumber,
+            channel: (o.channel as SalesOrder['channel']) || 'Shopify',
+            customer: o.customerName,
+            warehouse: o.warehouseId || 'Newark FC-02',
+            itemsCount: o.items?.length || 1,
+            totalAmount: o.totalAmount,
+            slaDeadline: 'Tomorrow 17:00 EST',
+            status: (o.status as SalesOrder['status']) || 'NEW',
+            exceptionReason: o.exceptionReason || undefined,
+            lines: (o.items || []).map((i) => ({ sku: i.sku, name: i.productName, qty: i.quantity, allocated: i.allocatedQty, price: i.unitPrice })),
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const {
     register,
     handleSubmit,
@@ -47,7 +70,7 @@ export const OrdersPage: React.FC = () => {
     return orders.filter((o) => o.status === activeTab);
   }, [orders, activeTab]);
 
-  const onSubmit = (values: CreateOrderForm) => {
+  const onSubmit = async (values: CreateOrderForm) => {
     const newOrder: SalesOrder = {
       id: `ord-${Date.now()}`,
       orderNumber: `ORD-2026-${Math.floor(88500 + Math.random() * 400)}`,
@@ -60,13 +83,23 @@ export const OrdersPage: React.FC = () => {
       status: 'NEW',
       lines: [{ sku: values.sku.toUpperCase(), name: values.productName, qty: values.qty, allocated: 0, price: values.price }],
     };
-    setOrders((prev) => [newOrder, ...prev]);
+    try {
+      const created = await ordersApi.create({
+        channel: values.channel,
+        customerName: values.customer,
+        items: [{ sku: values.sku.toUpperCase(), productName: values.productName, quantity: values.qty, unitPrice: values.price }],
+      });
+      setOrders((prev) => [{ ...newOrder, id: created.id, orderNumber: created.orderNumber }, ...prev]);
+      notify('Order Created', `${created.orderNumber} persisted to OMS.`, 'success', false);
+    } catch {
+      setOrders((prev) => [newOrder, ...prev]);
+      notify('Order Created (UI Demo)', `${newOrder.orderNumber} added to local OMS queue.`, 'success', true);
+    }
     setCreateOpen(false);
     reset();
-    notify('Order Created (UI Demo)', `${newOrder.orderNumber} added to local OMS queue.`, 'success', true);
   };
 
-  const handleAllocate = (order: SalesOrder) => {
+  const handleAllocate = async (order: SalesOrder) => {
     setOrders((prev) =>
       prev.map((o) =>
         o.id === order.id
@@ -80,7 +113,12 @@ export const OrdersPage: React.FC = () => {
       )
     );
     setSelectedOrder((prev) => (prev && prev.id === order.id ? { ...prev, status: 'ALLOCATED', exceptionReason: undefined } : prev));
-    notify('Inventory Allocated (UI Demo)', `Stock reserved for ${order.orderNumber}.`, 'success', true);
+    try {
+      await ordersApi.allocate(order.id);
+      notify('Inventory Allocated', `Stock reserved for ${order.orderNumber}.`, 'success', false);
+    } catch {
+      notify('Inventory Allocated (UI Demo)', `Stock reserved for ${order.orderNumber}.`, 'success', true);
+    }
   };
 
   const columns: ColumnDef<SalesOrder>[] = [

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -7,11 +7,32 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_PRODUCTS } from '../../mocks/scmData';
 import type { ProductRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { productApi } from '../../api/services';
 
 export const CatalogPage: React.FC = () => {
   const { notify } = useApp();
   const navigate = useNavigate();
-  const [products] = useState<ProductRecord[]>(MOCK_PRODUCTS);
+  const [products, setProducts] = useState<ProductRecord[]>(MOCK_PRODUCTS);
+
+  useEffect(() => {
+    productApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setProducts(res.content.map((p) => ({
+            id: p.id,
+            sku: p.sku,
+            name: p.name,
+            brand: p.brand || 'Nexus',
+            category: p.category || 'General',
+            unitPrice: p.unitPrice,
+            completenessPct: 100,
+            channels: p.channels ? p.channels.split(',') : ['Shopify'],
+            status: 'PUBLISHED',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<ProductRecord>[] = [
     { key: 'sku', header: 'SKU', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.sku}</span> },

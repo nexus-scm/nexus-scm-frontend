@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Area,
@@ -17,11 +17,21 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_ORDERS, REGIONAL_FULFILLMENT_DATA, REVENUE_TREND_DATA } from '../../mocks/scmData';
 import { useApp } from '../../app/AppContext';
+import { analyticsApi } from '../../api/services';
 
 export const ExecutiveDashboardPage: React.FC = () => {
   const { activeWorkspace, notify, setInspectorOpen } = useApp();
   const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d');
+  const [liveOrdersCount, setLiveOrdersCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    analyticsApi.getDashboard()
+      .then((kpi) => {
+        if (typeof kpi?.totalOrders === 'number') setLiveOrdersCount(kpi.totalOrders);
+      })
+      .catch(() => {});
+  }, [activeWorkspace.id]);
 
   const wsScale = activeWorkspace.id === 'ws-2' ? 0.42 : activeWorkspace.id === 'ws-3' ? 1.65 : 1;
   const wsSla = activeWorkspace.id === 'ws-2' ? '97.4%' : activeWorkspace.id === 'ws-3' ? '99.3%' : '98.9%';
@@ -83,7 +93,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
         />
         <KpiCard
           title="Active Orders in Pipeline"
-          value={Math.round(1842 * multiplier).toLocaleString()}
+          value={(liveOrdersCount ?? Math.round(1842 * multiplier)).toLocaleString()}
           delta="+4.1%"
           trend="up"
           subtitle={`Active tenant: ${activeWorkspace.code}`}

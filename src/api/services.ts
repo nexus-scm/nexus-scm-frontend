@@ -36,15 +36,15 @@ export const authApi = {
 export const platformApi = {
   listTenants: (page = 0, size = 25) =>
     unwrap(apiClient.get<ApiResponse<PageResponse<TenantDto>>>('/platform/tenants', { params: { page, size } })),
-  createTenant: (payload: { code: string; name: string; planTier?: string; timezone?: string; currency?: string; enabledModules?: string[] }) =>
-    unwrap(apiClient.post<ApiResponse<TenantDto>>('/platform/tenants', payload)),
+  createTenant: (payload: { code: string; name: string; planCode?: string; planTier?: string; timezone?: string; currency?: string; customDomain?: string; enabledModules?: string[] }) =>
+    unwrap(apiClient.post<ApiResponse<TenantDto>>('/platform/tenants', { ...payload, planCode: payload.planCode || payload.planTier })),
   updateTenantStatus: (id: string, status: string) =>
     unwrap(apiClient.patch<ApiResponse<TenantDto>>(`/platform/tenants/${id}/status`, { status })),
 };
 
 export const tenantApi = {
-  getSettings: () => unwrap(apiClient.get<ApiResponse<TenantDto>>('/tenant/settings')),
-  updateSettings: (payload: Partial<TenantDto>) => unwrap(apiClient.put<ApiResponse<TenantDto>>('/tenant/settings', payload)),
+  getSettings: () => unwrap(apiClient.get<ApiResponse<TenantDto>>('/tenants/settings')),
+  updateSettings: (payload: Partial<TenantDto> & Record<string, unknown>) => unwrap(apiClient.put<ApiResponse<TenantDto>>('/tenants/settings', payload)),
   listUsers: (page = 0, size = 25) =>
     unwrap(apiClient.get<ApiResponse<PageResponse<UserProfile>>>('/users', { params: { page, size } })),
   createUser: (payload: { email: string; fullName: string; password: string; roles: string[] }) =>
@@ -143,11 +143,11 @@ export const returnsApi = {
 
 export const billingApi = {
   list: (page = 0, size = 25) =>
-    unwrap(apiClient.get<ApiResponse<PageResponse<SettlementDto>>>('/billing/settlements', { params: { page, size } })),
+    unwrap(apiClient.get<ApiResponse<PageResponse<SettlementDto>>>('/reconciliation/settlements', { params: { page, size } })),
   create: (payload: { settlementType: string; partnerName: string; grossAmount: number; feeAmount: number }) =>
-    unwrap(apiClient.post<ApiResponse<SettlementDto>>('/billing/settlements', payload)),
+    unwrap(apiClient.post<ApiResponse<SettlementDto>>('/reconciliation/settlements', payload)),
   approve: (id: string) =>
-    unwrap(apiClient.post<ApiResponse<SettlementDto>>(`/billing/settlements/${id}/approve`)),
+    unwrap(apiClient.post<ApiResponse<SettlementDto>>(`/reconciliation/settlements/${id}/approve`)),
 };
 
 export const workflowApi = {

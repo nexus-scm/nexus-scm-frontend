@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/common/PageHeader';
 import { KpiCard } from '../../components/common/KpiCard';
@@ -7,8 +7,30 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_CUSTOMERS } from '../../mocks/scmData';
 import type { CustomerRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { customerApi } from '../../api/services';
 
 export const CustomersDashboardPage: React.FC = () => {
+  const [customers, setCustomers] = useState<CustomerRecord[]>(MOCK_CUSTOMERS);
+
+  useEffect(() => {
+    customerApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setCustomers(res.content.map((c) => ({
+            id: c.id,
+            code: c.code,
+            name: c.name,
+            segment: (c.customerType as CustomerRecord['segment']) || 'B2B',
+            tier: c.tier || 'Enterprise',
+            ordersYtd: 0,
+            creditLimit: c.creditLimit || 0,
+            status: 'ACTIVE',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const columns: ColumnDef<CustomerRecord>[] = [
     { key: 'code', header: 'Account Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
     { key: 'name', header: 'Customer Account', render: (r) => <span className="font-medium">{r.name}</span> },
@@ -36,7 +58,7 @@ export const CustomersDashboardPage: React.FC = () => {
         <KpiCard title="BOPIS Ready-for-Pickup" value="38" subtitle="Avg. 18 min store staging" />
         <KpiCard title="Ship-from-Store (SFS)" value="112" subtitle="99.2% store inventory accuracy" />
       </div>
-      <DataTable data={MOCK_CUSTOMERS} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search customer code or name..." searchFilter={(r, q) => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)} />
+      <DataTable data={customers} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search customer code or name..." searchFilter={(r, q) => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)} />
     </div>
   );
 };

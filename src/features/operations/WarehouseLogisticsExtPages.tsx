@@ -14,6 +14,7 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { logisticsExtApi, wmsExecutionApi } from '../../api/services';
 
 /* -------------------------------------------------------------------------- */
 /* 1. Yard, Dock Scheduling & Labor Execution                                 */
@@ -99,11 +100,16 @@ export const YardDockLaborPage: React.FC = () => {
                       {a.status === 'YARD_WAITING' && (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             setAppointments((p) =>
                               p.map((x) => (x.id === a.id ? { ...x, door: 'DOCK-05', status: 'UNLOADING' } : x)),
                             );
-                            notify('Trailer Spotted (UI Demo)', `${a.trailerCarrier} assigned to DOCK-05.`, 'success', true);
+                            try {
+                              await wmsExecutionApi.assignDockDoor(a.id, 'DOCK-05');
+                              notify('Trailer Spotted', `${a.trailerCarrier} assigned to DOCK-05.`, 'success', false);
+                            } catch {
+                              notify('Trailer Spotted (UI Demo)', `${a.trailerCarrier} assigned to DOCK-05.`, 'success', true);
+                            }
                           }}
                           className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                         >
@@ -141,7 +147,7 @@ export const YardDockLaborPage: React.FC = () => {
 
       <Modal open={modalOpen} title="Gate Check-In Trailer" onClose={() => setModalOpen(false)}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             setAppointments((p) => [
               {
@@ -155,9 +161,14 @@ export const YardDockLaborPage: React.FC = () => {
               ...p,
             ]);
             setModalOpen(false);
+            try {
+              await wmsExecutionApi.checkInTrailer({ trailerCarrier: trailer, directionRef: refCode || 'INBOUND · ASN-NEW' });
+              notify('Trailer Checked In', 'Trailer queued in yard for dock assignment.', 'success', false);
+            } catch {
+              notify('Trailer Checked In (UI Demo)', 'Trailer queued in yard for dock assignment.', 'success', true);
+            }
             setTrailer('');
             setRefCode('');
-            notify('Trailer Checked In (UI Demo)', 'Trailer queued in yard for dock assignment.', 'success', true);
           }}
           className="space-y-4"
         >
@@ -247,9 +258,14 @@ export const WmsReplenishmentSlottingPage: React.FC = () => {
                       {t.status === 'QUEUED' ? (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             setTasks((p) => p.map((x) => (x.id === t.id ? { ...x, status: 'RELEASED' } : x)));
-                            notify('Replenishment Released (UI Demo)', `Move task released for ${t.sku}.`, 'success', true);
+                            try {
+                              await wmsExecutionApi.releaseReplenishment(t.id);
+                              notify('Replenishment Released', `Move task released for ${t.sku}.`, 'success', false);
+                            } catch {
+                              notify('Replenishment Released (UI Demo)', `Move task released for ${t.sku}.`, 'success', true);
+                            }
                           }}
                           className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                         >
@@ -370,9 +386,14 @@ export const TmsFreightAuditClaimsPage: React.FC = () => {
                         {inv.auditStatus === 'VARIANCE_DETECTED' && (
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
                               setInvoices((p) => p.map((x) => (x.id === inv.id ? { ...x, auditStatus: 'CLAIM_FILED' } : x)));
-                              notify('Dispute Claim Filed (UI Demo)', `Overcharge claim ($${diff.toFixed(2)}) filed.`, 'warning', true);
+                              try {
+                                await logisticsExtApi.fileFreightClaim(inv.id);
+                                notify('Dispute Claim Filed', `Overcharge claim ($${diff.toFixed(2)}) filed.`, 'warning', false);
+                              } catch {
+                                notify('Dispute Claim Filed (UI Demo)', `Overcharge claim ($${diff.toFixed(2)}) filed.`, 'warning', true);
+                              }
                             }}
                             className="px-2.5 py-1 rounded bg-semantic-error text-white text-xs"
                           >
@@ -382,9 +403,14 @@ export const TmsFreightAuditClaimsPage: React.FC = () => {
                         {inv.auditStatus === 'MATCHED' && (
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
                               setInvoices((p) => p.map((x) => (x.id === inv.id ? { ...x, auditStatus: 'APPROVED' } : x)));
-                              notify('Freight Bill Approved (UI Demo)', `${inv.invoiceBol} cleared for AP.`, 'success', true);
+                              try {
+                                await logisticsExtApi.approveFreightInvoice(inv.id);
+                                notify('Freight Bill Approved', `${inv.invoiceBol} cleared for AP.`, 'success', false);
+                              } catch {
+                                notify('Freight Bill Approved (UI Demo)', `${inv.invoiceBol} cleared for AP.`, 'success', true);
+                              }
                             }}
                             className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                           >

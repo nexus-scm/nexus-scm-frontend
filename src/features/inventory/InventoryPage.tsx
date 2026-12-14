@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Tabs } from '../../components/common/Tabs';
@@ -8,6 +8,7 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_INVENTORY } from '../../mocks/scmData';
 import type { InventoryRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { inventoryApi } from '../../api/services';
 
 export const InventoryPage: React.FC = () => {
   const { notify } = useApp();
@@ -17,14 +18,38 @@ export const InventoryPage: React.FC = () => {
   const [skuInput, setSkuInput] = useState('NX-MED-900');
   const [delta, setDelta] = useState(25);
 
+  useEffect(() => {
+    inventoryApi.list(undefined, 0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setItems(res.content.map((i) => ({
+            id: i.id,
+            sku: i.sku,
+            name: i.sku,
+            warehouse: i.warehouseId,
+            batch: i.batchNumber || '—',
+            expiry: i.expiryDate || '—',
+            onHand: i.onHandQty,
+            reserved: i.reservedQty,
+            available: i.availableQty,
+            reorderPoint: i.reorderPoint,
+            abcClass: 'A',
+            status: i.availableQty <= 0 ? 'OUT_OF_STOCK' : i.availableQty <= i.reorderPoint ? 'LOW_STOCK' : 'IN_STOCK',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   const filtered = useMemo(() => {
     if (abcTab === 'ALL') return items;
     if (abcTab === 'LOW') return items.filter((i) => i.status !== 'IN_STOCK');
     return items.filter((i) => i.abcClass === abcTab);
   }, [items, abcTab]);
 
-  const handleAdjust = (e: React.FormEvent) => {
+  const handleAdjust = async (e: React.FormEvent) => {
     e.preventDefault();
+    const target = items.find((i) => i.sku === skuInput);
     setItems((prev) =>
       prev.map((item) => {
         if (item.sku !== skuInput) return item;
@@ -35,7 +60,12 @@ export const InventoryPage: React.FC = () => {
       })
     );
     setAdjustOpen(false);
-    notify('Stock Adjusted (UI Demo)', `Updated ${skuInput} by ${delta > 0 ? `+${delta}` : delta} units.`, 'success', true);
+    try {
+      await inventoryApi.adjust({ warehouseId: target?.warehouse || 'WH-NJ-01', sku: skuInput, quantityDelta: delta, reason: 'Manual UI adjustment' });
+      notify('Stock Adjusted', `Updated ${skuInput} by ${delta > 0 ? `+${delta}` : delta} units.`, 'success', false);
+    } catch {
+      notify('Stock Adjusted (UI Demo)', `Updated ${skuInput} by ${delta > 0 ? `+${delta}` : delta} units.`, 'success', true);
+    }
   };
 
   const columns: ColumnDef<InventoryRecord>[] = [

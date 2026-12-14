@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/common/PageHeader';
 import { KpiCard } from '../../components/common/KpiCard';
@@ -7,10 +7,31 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_SETTLEMENTS } from '../../mocks/scmData';
 import type { SettlementRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { billingApi } from '../../api/services';
 
 export const BillingReconciliationPage: React.FC = () => {
   const { notify } = useApp();
   const [rows, setRows] = useState<SettlementRecord[]>(MOCK_SETTLEMENTS);
+
+  useEffect(() => {
+    billingApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setRows(res.content.map((s) => ({
+            id: s.id,
+            ref: s.settlementRef,
+            channel: s.partnerName,
+            period: 'Current',
+            grossAmount: s.grossAmount,
+            fees: s.feeAmount,
+            netPayout: s.netAmount,
+            variance: 0,
+            status: (s.status as SettlementRecord['status']) || 'PENDING',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<SettlementRecord>[] = [
     { key: 'ref', header: 'Settlement Ref', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.ref}</span> },
@@ -28,9 +49,14 @@ export const BillingReconciliationPage: React.FC = () => {
         r.status !== 'RECONCILED' ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setRows((p) => p.map((x) => (x.id === r.id ? { ...x, status: 'RECONCILED', variance: 0 } : x)));
-              notify('Settlement Reconciled (UI Demo)', `${r.ref} approved and posted to ledger.`, 'success', true);
+              try {
+                await billingApi.approve(r.id);
+                notify('Settlement Reconciled', `${r.ref} approved and posted to ledger.`, 'success', false);
+              } catch {
+                notify('Settlement Reconciled (UI Demo)', `${r.ref} approved and posted to ledger.`, 'success', true);
+              }
             }}
             className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
           >

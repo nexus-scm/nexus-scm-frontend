@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
@@ -7,6 +7,7 @@ import { Modal } from '../../components/common/Modal';
 import { MOCK_POS } from '../../mocks/scmData';
 import type { PurchaseOrderRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
+import { procurementApi } from '../../api/services';
 
 export const ProcurementPage: React.FC = () => {
   const { notify } = useApp();
@@ -14,6 +15,26 @@ export const ProcurementPage: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [supplier, setSupplier] = useState('Shenzhen MicroTech');
   const [amount, setAmount] = useState(24500);
+
+  useEffect(() => {
+    procurementApi.list(0, 50)
+      .then((res) => {
+        if (res.content?.length) {
+          setPos(res.content.map((p) => ({
+            id: p.id,
+            poNumber: p.poNumber,
+            supplier: p.supplierName,
+            warehouse: p.warehouseId,
+            itemsCount: 1,
+            totalAmount: p.totalAmount,
+            expectedDate: 'Scheduled',
+            matchStatus: 'PENDING',
+            status: (p.status as PurchaseOrderRecord['status']) || 'DRAFT',
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<PurchaseOrderRecord>[] = [
     { key: 'po', header: 'PO #', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.poNumber}</span> },
@@ -30,9 +51,14 @@ export const ProcurementPage: React.FC = () => {
         r.status === 'DRAFT' ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setPos((p) => p.map((x) => (x.id === r.id ? { ...x, status: 'APPROVED' } : x)));
-              notify('PO Approved (UI Demo)', `${r.poNumber} approved for supplier dispatch.`, 'success', true);
+              try {
+                await procurementApi.approve(r.id);
+                notify('PO Approved', `${r.poNumber} approved for supplier dispatch.`, 'success', false);
+              } catch {
+                notify('PO Approved (UI Demo)', `${r.poNumber} approved for supplier dispatch.`, 'success', true);
+              }
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
           >

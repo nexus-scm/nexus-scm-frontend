@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, Plus, RefreshCw } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
@@ -6,6 +6,7 @@ import { DataTable, ColumnDef } from '../../components/tables/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { integrationApi } from '../../api/services';
 
 export const IntegrationsPage: React.FC = () => {
   const { notify } = useApp();
@@ -14,6 +15,23 @@ export const IntegrationsPage: React.FC = () => {
     { id: 'whk-2', name: 'SAP S/4HANA Ledger Export', event: 'BILLING.SETTLEMENT_APPROVED', url: 'https://erp.globalretail.io/api/post', latencyMs: 310, status: 'HEALTHY' },
     { id: 'whk-3', name: 'FedEx AWB Webhook', event: 'TMS.SHIPMENT_UPDATED', url: 'https://tms-relay.globalretail.io/fedex', latencyMs: 0, status: 'FAILED' },
   ]);
+
+  useEffect(() => {
+    integrationApi.listWebhooks()
+      .then((items) => {
+        if (items?.length) {
+          setWebhooks(items.map((w) => ({
+            id: w.id,
+            name: w.name,
+            event: w.eventType,
+            url: w.targetUrl,
+            latencyMs: 150,
+            status: w.status === 'ACTIVE' ? 'HEALTHY' : w.status,
+          })));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const columns: ColumnDef<typeof webhooks[number]>[] = [
     { key: 'name', header: 'Integration', render: (r) => <span className="font-medium">{r.name}</span> },
@@ -28,9 +46,14 @@ export const IntegrationsPage: React.FC = () => {
         r.status === 'FAILED' ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setWebhooks((p) => p.map((x) => (x.id === r.id ? { ...x, status: 'HEALTHY', latencyMs: 185 } : x)));
-              notify('Retry Queued (UI Demo)', `${r.name} replayed successfully in UI state.`, 'success', true);
+              try {
+                await integrationApi.retryWebhook(r.id);
+                notify('Retry Queued', `${r.name} replayed via Integration Hub.`, 'success', false);
+              } catch {
+                notify('Retry Queued (UI Demo)', `${r.name} replayed successfully in UI state.`, 'success', true);
+              }
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
           >

@@ -18,6 +18,7 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Modal } from '../../components/common/Modal';
 import { useApp } from '../../app/AppContext';
+import { lotRecallApi, wmsExecutionApi } from '../../api/services';
 
 /* -------------------------------------------------------------------------- */
 /* 1. Cross-Docking & Kitting / VAS Work Orders                               */
@@ -103,9 +104,14 @@ export const WmsCrossDockKittingPage: React.FC = () => {
                       {x.status === 'READY_FOR_TRANSFER' && (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             setCrossDocks((p) => p.map((r) => (r.id === x.id ? { ...r, status: 'TRANSFERRED' } : r)));
-                            notify('Cross-Dock Completed (UI Demo)', `${x.qty} units moved directly from ${x.inboundDoor} to ${x.outboundDoor}.`, 'success', true);
+                            try {
+                              await wmsExecutionApi.executeCrossDock(x.id);
+                              notify('Cross-Dock Completed', `${x.qty} units moved directly from ${x.inboundDoor} to ${x.outboundDoor}.`, 'success', false);
+                            } catch {
+                              notify('Cross-Dock Completed (UI Demo)', `${x.qty} units moved directly from ${x.inboundDoor} to ${x.outboundDoor}.`, 'success', true);
+                            }
                           }}
                           className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                         >
@@ -148,9 +154,14 @@ export const WmsCrossDockKittingPage: React.FC = () => {
                       {k.status !== 'COMPLETED' && (
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             setKitOrders((p) => p.map((r) => (r.id === k.id ? { ...r, completedQty: r.targetQty, status: 'COMPLETED' } : r)));
-                            notify('Kit Work Order Completed (UI Demo)', `${k.kitSku} inventory posted to IMS.`, 'success', true);
+                            try {
+                              await wmsExecutionApi.completeKitOrder(k.id);
+                              notify('Kit Work Order Completed', `${k.kitSku} inventory posted to IMS.`, 'success', false);
+                            } catch {
+                              notify('Kit Work Order Completed (UI Demo)', `${k.kitSku} inventory posted to IMS.`, 'success', true);
+                            }
                           }}
                           className="px-2.5 py-1 rounded bg-brand-primary text-white text-xs"
                         >
@@ -425,9 +436,14 @@ export const ImsLotRecallQuarantinePage: React.FC = () => {
         actions={
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setQuarantined(true);
-              notify('Lot Quarantined (UI Demo)', `${lotQuery} placed on QA Hold across all warehouses.`, 'warning', true);
+              try {
+                await lotRecallApi.quarantineLot(lotQuery, { sku: 'SKU-WH1000XM5', reason: 'QA Recall Hold' });
+                notify('Lot Quarantined', `${lotQuery} placed on QA Hold across all warehouses.`, 'warning', false);
+              } catch {
+                notify('Lot Quarantined (UI Demo)', `${lotQuery} placed on QA Hold across all warehouses.`, 'warning', true);
+              }
             }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-semantic-error text-white text-xs font-medium"
           >
