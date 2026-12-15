@@ -8,9 +8,18 @@ interface DrawerProps {
   onClose: () => void;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  widthClass?: string;
 }
 
-export const Drawer: React.FC<DrawerProps> = ({ open, title, subtitle, onClose, children, footer }) => {
+export const Drawer: React.FC<DrawerProps> = ({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  widthClass = 'max-w-xl',
+}) => {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -31,7 +40,7 @@ export const Drawer: React.FC<DrawerProps> = ({ open, title, subtitle, onClose, 
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col h-full">
+      <div className={`w-full ${widthClass} bg-light-surface-container-lowest dark:bg-dark-surface-container border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col h-full`}>
         <div className="px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-start justify-between gap-4">
           <div>
             <h2 className="font-headline text-base font-semibold text-light-on-surface dark:text-dark-on-surface">{title}</h2>

@@ -1,15 +1,20 @@
+import type { PermissionKey, TenantModuleKey, TenantRecord } from './domain';
+
 export interface ApiError {
   code: string;
   message: string;
   details?: string[];
+  fieldErrors?: Record<string, string>;
+  traceId?: string;
 }
 
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
   message?: string;
-  error?: ApiError;
+  error: ApiError | null;
   timestamp: string;
+  requestId?: string;
 }
 
 export interface PageResponse<T> {
@@ -21,231 +26,186 @@ export interface PageResponse<T> {
   last: boolean;
 }
 
-export interface UserProfile {
+export interface AuthenticatedUser {
   id: string;
   tenantId: string | null;
   email: string;
   fullName: string;
+  role: string;
+  roles?: string[];
   superAdmin: boolean;
-  status: string;
-  roles: string[];
-  permissions: string[];
+  warehouseScope?: string;
+  permissions: PermissionKey[];
+  status?: string;
+  impersonatedBy?: string | null;
 }
 
 export interface AuthResponse {
   accessToken: string;
   refreshToken: string;
-  user: UserProfile;
+  tokenType?: string;
+  expiresIn?: number;
+  user: AuthenticatedUser;
+  tenant?: TenantRecord | null;
+  impersonatedBy?: string | null;
 }
 
-export interface TenantDto {
+export interface AuthMeResponse {
+  user: AuthenticatedUser;
+  tenant: TenantRecord | null;
+  impersonatedBy?: string | null;
+  workspaces?: Array<{
+    id: string;
+    code: string;
+    name: string;
+    plan: string;
+    accentColor: string;
+    status?: string;
+  }>;
+}
+
+export interface DashboardSummaryResponse {
+  range?: string;
+  activeOrdersCount?: number;
+  exceptionCount?: number;
+  lowStockCount?: number;
+  ndrCount?: number;
+  totalGmv?: number;
+  perfectSla?: number;
+  kpis?: {
+    totalGmv?: number;
+    gmv?: number;
+    activeOrders?: number;
+    totalOrders?: number;
+    exceptionCount?: number;
+    blockedExceptionsCount?: number;
+    slaCompliancePct?: number;
+    perfectSla?: number;
+    lowStockCount?: number;
+    lowStockSkuCount?: number;
+    ndrCount?: number;
+    activeShipments?: number;
+    inventoryValuation?: number;
+  };
+  revenueTrend?: Array<{ month: string; revenue: number; forecast: number; slaPct?: number }>;
+  revenueVsForecastSeries?: Array<{ month: string; revenue: number; forecast: number; slaPct?: number }>;
+  regionalFulfillment?: Array<{ region: string; orders: number; sla?: number }>;
+  regionalFulfillmentBreakdown?: Array<{ region: string; orders: number; sla?: number }>;
+}
+
+export interface ForecastPoint {
+  week: string;
+  actual: number | null;
+  predicted: number;
+  lower?: number;
+  upper?: number;
+}
+
+export interface ForecastResponse {
+  horizon?: string;
+  upliftPct?: number;
+  mapePct?: number;
+  accuracyPct?: number;
+  series?: ForecastPoint[];
+  points?: ForecastPoint[];
+  atRiskSkus?: Array<{
+    id?: string;
+    sku: string;
+    name?: string;
+    warehouse: string;
+    available: number;
+    reorderPoint: number;
+    recommendedQty?: number;
+    status?: string;
+  }>;
+}
+
+export interface DashboardWidgetConfig {
+  id: 'sla' | 'pick' | 'gmv' | 'carrier';
+  title: string;
+  wide: boolean;
+  enabled: boolean;
+  order?: number;
+}
+
+export interface CopilotRecommendedAction {
+  id?: string;
+  type: 'REBALANCE' | 'DRAFT_PO' | 'REATTEMPT_NDR';
+  actionType?: 'REBALANCE' | 'DRAFT_PO' | 'REATTEMPT_NDR';
+  label: string;
+  summary?: string;
+  targetIds?: string[];
+  targetId?: string;
+}
+
+export interface CopilotQueryResponse {
+  reply?: string;
+  answer?: string;
+  message?: string;
+  text?: string;
+  actions?: CopilotRecommendedAction[];
+  action?: CopilotRecommendedAction;
+}
+
+export interface CarrierQuote {
+  carrier: string;
+  service: string;
+  transitDays: number;
+  cost: number;
+  rate?: number;
+  totalCost?: number;
+  eta?: string;
+  slaPct?: number;
+}
+
+export interface RfSession {
   id: string;
-  code: string;
-  name: string;
-  status: string;
-  planTier: string;
-  primaryColor: string;
-  logoUrl?: string;
-  timezone: string;
-  currency: string;
-  enabledModules: string[];
-  createdAt: string;
+  sessionId?: string;
+  mode: 'PACK_SHIP' | 'PICK_RF' | 'RECEIVE_GRN';
+  referenceId: string;
+  scannedCounts?: Record<string, number>;
+  recommendedBox?: string;
+  status?: string;
 }
 
-export interface DashboardKpis {
-  totalOrders: number;
-  pendingOrders: number;
-  exceptionOrders: number;
-  totalRevenue: number;
-  totalSkusInStock: number;
-  lowStockSkus: number;
-  activeShipments: number;
-  openPurchaseOrders: number;
+export interface GlobalSearchResult {
+  items?: Array<{ type: string; id: string; title: string; subtitle?: string; route?: string }>;
+  orders?: Array<{ id: string; orderNumber: string; customer: string; warehouse: string; totalAmount: number; status: string }>;
+  inventory?: Array<{ id: string; sku: string; name: string; warehouse: string; available: number }>;
+  shipments?: Array<{ id: string; awb: string; carrier: string; orderNumber: string; status: string }>;
+  purchaseOrders?: Array<{ id: string; poNumber: string; supplier: string; totalAmount: number; status: string }>;
+  products?: Array<{ id: string; sku: string; name: string }>;
+  suppliers?: Array<{ id: string; code: string; name: string }>;
+  customers?: Array<{ id: string; code: string; name: string }>;
 }
 
-export interface OrderItemDto {
-  id: string;
-  sku: string;
-  productName: string;
-  quantity: number;
-  allocatedQty: number;
-  unitPrice: number;
+export interface PlatformOverviewResponse {
+  totalTenants?: number;
+  activeTenants?: number;
+  suspendedTenants?: number;
+  totalMrr?: number;
+  totalMonthlyOrders?: number;
+  tenants?: TenantRecord[];
+  recentAuditLogs?: Array<{
+    id: string;
+    timestamp: string;
+    tenantId: string;
+    actorEmail: string;
+    actorRole: string;
+    action: string;
+    target: string;
+    severity: 'INFO' | 'SECURITY' | 'GOVERNANCE';
+  }>;
 }
 
-export interface OrderDto {
-  id: string;
-  orderNumber: string;
-  channel: string;
-  customerId?: string;
-  customerName: string;
-  warehouseId?: string;
-  status: string;
-  totalAmount: number;
-  currency: string;
-  exceptionReason?: string;
-  items: OrderItemDto[];
-  createdAt: string;
-}
-
-export interface InventoryDto {
-  id: string;
-  warehouseId: string;
-  sku: string;
-  batchNumber?: string;
-  serialNumber?: string;
-  expiryDate?: string;
-  onHandQty: number;
-  reservedQty: number;
-  availableQty: number;
-  reorderPoint: number;
-}
-
-export interface WarehouseDto {
-  id: string;
-  facilityId?: string;
-  code: string;
-  name: string;
-  zonesCount: number;
-  pickStrategy: string;
-  active: boolean;
-}
-
-export interface WaveDto {
-  id: string;
-  warehouseId: string;
-  waveNumber: string;
-  status: string;
-  orderCount: number;
-  releasedAt?: string;
-}
-
-export interface CarrierDto {
-  id: string;
-  code: string;
-  name: string;
-  serviceLevel: string;
-  active: boolean;
-}
-
-export interface ShipmentDto {
-  id: string;
-  orderId: string;
-  carrierId: string;
-  awbNumber: string;
-  manifestNumber?: string;
-  status: string;
-  ndrReason?: string;
-  reversePickup: boolean;
-  createdAt: string;
-}
-
-export interface PurchaseOrderDto {
-  id: string;
-  poNumber: string;
-  supplierId: string;
-  supplierName: string;
-  warehouseId: string;
-  status: string;
-  totalAmount: number;
-  currency: string;
-  expectedDelivery?: string;
-  invoiceNumber?: string;
-  invoiceAmount?: number;
-  createdAt: string;
-}
-
-export interface SupplierDto {
-  id: string;
-  code: string;
-  name: string;
-  email?: string;
-  phone?: string;
-  leadTimeDays: number;
-  onTimeRate: number;
-  qualityScore: number;
-  status: string;
-}
-
-export interface ProductDto {
-  id: string;
-  sku: string;
-  name: string;
-  category?: string;
-  brand?: string;
-  uom: string;
-  unitPrice: number;
-  costPrice: number;
-  channels: string;
-  status: string;
-}
-
-export interface CustomerDto {
-  id: string;
-  code: string;
-  name: string;
-  customerType: string;
-  email?: string;
-  phone?: string;
-  tier: string;
-  creditLimit: number;
-  active: boolean;
-}
-
-export interface ReturnDto {
-  id: string;
-  rmaNumber: string;
-  orderId: string;
-  warehouseId: string;
-  sku: string;
-  quantity: number;
-  reason?: string;
-  refundAmount: number;
-  status: string;
-  createdAt: string;
-}
-
-export interface SettlementDto {
-  id: string;
-  settlementRef: string;
-  settlementType: string;
-  partnerName: string;
-  grossAmount: number;
-  feeAmount: number;
-  netAmount: number;
-  currency: string;
-  status: string;
-  approvedAt?: string;
-  createdAt: string;
-}
-
-export interface WorkflowDto {
-  id: string;
-  name: string;
-  triggerEvent: string;
-  conditionExpr?: string;
-  actionType: string;
-  approvalStage?: string;
-  active: boolean;
-  executionCount: number;
-}
-
-export interface WebhookDto {
-  id: string;
-  name: string;
-  eventType: string;
-  targetUrl: string;
-  status: string;
-  retryCount: number;
-}
-
-export interface AuditEventDto {
-  id: string;
-  tenantId?: string;
-  actorUsername: string;
-  category: string;
-  action: string;
-  resourceType?: string;
-  resourceId?: string;
-  details?: string;
-  createdAt: string;
+export interface TenantEntitlementsResponse {
+  plan: TenantRecord['plan'];
+  mrr: number;
+  activeUsers: number;
+  seatLimit: number;
+  monthlyOrders: number;
+  orderQuota: number;
+  enabledModules: TenantModuleKey[];
+  region?: string;
+  customDomain?: string;
 }
