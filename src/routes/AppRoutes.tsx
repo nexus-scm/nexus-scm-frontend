@@ -37,12 +37,21 @@ import {
   UserProfilePage,
   WorkspaceSelectionPage,
 } from '../features/identity/IdentityPages';
+import { useApp } from '../app/AppContext';
+
+const ProtectedShell: React.FC = () => {
+  const { isAuthenticated } = useApp();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  return <AppShell />;
+};
 
 export const AppRoutes: React.FC = () => (
   <Routes>
     <Route path="/login" element={<LoginPage />} />
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-    <Route path="/" element={<AppShell />}>
+    <Route path="/" element={<ProtectedShell />}>
       <Route index element={<ExecutiveDashboardPage />} />
       <Route path="orders" element={<OrdersPage />} />
       <Route path="inventory" element={<InventoryPage />} />

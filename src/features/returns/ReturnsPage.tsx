@@ -45,7 +45,17 @@ export const ReturnsPage: React.FC = () => {
         subtitle="Return authorizations, QC inspection, instant refunds, and inventory restocking"
         breadcrumbs={[{ label: 'Operations' }, { label: 'Returns' }]}
       />
-      <DataTable data={returns} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search RMA, order, or SKU..." searchFilter={(r, q) => r.rmaNumber.toLowerCase().includes(q) || r.sku.toLowerCase().includes(q)} />
+      <DataTable
+        data={returns}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        searchPlaceholder="Search RMA, order, or SKU..."
+        searchFilter={(r, q) =>
+          r.rmaNumber.toLowerCase().includes(q) ||
+          r.orderNumber.toLowerCase().includes(q) ||
+          r.sku.toLowerCase().includes(q)
+        }
+      />
     </div>
   );
 };

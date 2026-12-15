@@ -14,7 +14,7 @@ export const InventoryPage: React.FC = () => {
   const [items, setItems] = useState<InventoryRecord[]>(MOCK_INVENTORY);
   const [abcTab, setAbcTab] = useState('ALL');
   const [adjustOpen, setAdjustOpen] = useState(false);
-  const [skuInput, setSkuInput] = useState('NX-MED-900');
+  const [selectedId, setSelectedId] = useState(MOCK_INVENTORY[1]?.id ?? MOCK_INVENTORY[0].id);
   const [delta, setDelta] = useState(25);
 
   const filtered = useMemo(() => {
@@ -25,17 +25,28 @@ export const InventoryPage: React.FC = () => {
 
   const handleAdjust = (e: React.FormEvent) => {
     e.preventDefault();
+    const safeDelta = Number.isFinite(delta) ? delta : 0;
+    const target = items.find((i) => i.id === selectedId);
+    if (!target || safeDelta === 0) {
+      setAdjustOpen(false);
+      return;
+    }
     setItems((prev) =>
       prev.map((item) => {
-        if (item.sku !== skuInput) return item;
-        const onHand = Math.max(item.reserved, item.onHand + delta);
+        if (item.id !== selectedId) return item;
+        const onHand = Math.max(item.reserved, item.onHand + safeDelta);
         const available = onHand - item.reserved;
         const status = available === 0 ? 'OUT_OF_STOCK' : available <= item.reorderPoint ? 'LOW_STOCK' : 'IN_STOCK';
         return { ...item, onHand, available, status };
       })
     );
     setAdjustOpen(false);
-    notify('Stock Adjusted (UI Demo)', `Updated ${skuInput} by ${delta > 0 ? `+${delta}` : delta} units.`, 'success', true);
+    notify(
+      'Stock Adjusted (UI Demo)',
+      `Updated ${target.sku} (${target.warehouse}) by ${safeDelta > 0 ? `+${safeDelta}` : safeDelta} units.`,
+      'success',
+      true
+    );
   };
 
   const columns: ColumnDef<InventoryRecord>[] = [
@@ -85,23 +96,26 @@ export const InventoryPage: React.FC = () => {
         keyExtractor={(r) => r.id}
         searchPlaceholder="Search SKU, product, batch, or warehouse..."
         searchFilter={(r, q) =>
-          r.sku.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.batch.toLowerCase().includes(q)
+          r.sku.toLowerCase().includes(q) ||
+          r.name.toLowerCase().includes(q) ||
+          r.batch.toLowerCase().includes(q) ||
+          r.warehouse.toLowerCase().includes(q)
         }
       />
 
       <Modal open={adjustOpen} title="Inventory Stock Adjustment" onClose={() => setAdjustOpen(false)}>
         <form onSubmit={handleAdjust} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium mb-1">Target SKU</label>
-            <select value={skuInput} onChange={(e) => setSkuInput(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm">
+            <label className="block text-xs font-medium mb-1">Target SKU & Warehouse</label>
+            <select value={selectedId} onChange={(e) => setSelectedId(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm">
               {items.map((i) => (
-                <option key={i.id} value={i.sku}>{i.sku} — {i.name} ({i.warehouse})</option>
+                <option key={i.id} value={i.id}>{i.sku} — {i.name} ({i.warehouse})</option>
               ))}
             </select>
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Quantity Delta (+/-)</label>
-            <input type="number" value={delta} onChange={(e) => setDelta(Number(e.target.value))} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+            <input type="number" value={Number.isFinite(delta) ? delta : 0} onChange={(e) => setDelta(e.target.value === '' ? 0 : Number(e.target.value))} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setAdjustOpen(false)} className="px-4 py-2 rounded border border-light-outline-variant text-xs">Cancel</button>

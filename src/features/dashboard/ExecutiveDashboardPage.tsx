@@ -17,13 +17,19 @@ import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { MOCK_ORDERS, REGIONAL_FULFILLMENT_DATA, REVENUE_TREND_DATA } from '../../mocks/scmData';
 import { useApp } from '../../app/AppContext';
+import { useTheme } from '../../theme/ThemeContext';
 
 export const ExecutiveDashboardPage: React.FC = () => {
   const { activeWorkspace, notify, setInspectorOpen } = useApp();
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const [dateRange, setDateRange] = useState<'7d' | '30d' | '90d'>('30d');
 
   const multiplier = dateRange === '7d' ? 0.25 : dateRange === '90d' ? 2.8 : 1;
+  const tooltipStyle =
+    theme === 'dark'
+      ? { backgroundColor: '#292A2D', border: '1px solid #3C4043', color: '#E8EAED', borderRadius: 8, fontSize: 12 }
+      : { backgroundColor: '#FFFFFF', border: '1px solid #DADCE0', color: '#202124', borderRadius: 8, fontSize: 12 };
 
   return (
     <div className="space-y-6">
@@ -117,7 +123,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#DADCE0" opacity={0.3} />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
+                <Tooltip contentStyle={tooltipStyle} />
                 <Area type="monotone" dataKey="revenue" stroke="#1A73E8" fill="#1A73E8" fillOpacity={0.18} name="Actual ($M)" />
                 <Area type="monotone" dataKey="forecast" stroke="#34A853" fill="#34A853" fillOpacity={0.1} name="Forecast ($M)" />
               </AreaChart>
@@ -136,7 +142,7 @@ export const ExecutiveDashboardPage: React.FC = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#DADCE0" opacity={0.3} />
                 <XAxis dataKey="region" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <Tooltip contentStyle={tooltipStyle} />
                 <Bar dataKey="orders" fill="#4285F4" radius={[4, 4, 0, 0]} name="Orders" />
               </BarChart>
             </ResponsiveContainer>

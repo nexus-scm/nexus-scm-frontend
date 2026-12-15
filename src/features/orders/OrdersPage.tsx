@@ -79,7 +79,16 @@ export const OrdersPage: React.FC = () => {
           : o
       )
     );
-    setSelectedOrder((prev) => (prev && prev.id === order.id ? { ...prev, status: 'ALLOCATED', exceptionReason: undefined } : prev));
+    setSelectedOrder((prev) =>
+      prev && prev.id === order.id
+        ? {
+            ...prev,
+            status: 'ALLOCATED',
+            exceptionReason: undefined,
+            lines: prev.lines.map((l) => ({ ...l, allocated: l.qty })),
+          }
+        : prev
+    );
     notify('Inventory Allocated (UI Demo)', `Stock reserved for ${order.orderNumber}.`, 'success', true);
   };
 
@@ -251,16 +260,19 @@ export const OrdersPage: React.FC = () => {
             <div>
               <label className="block text-xs font-medium mb-1">Product Name</label>
               <input {...register('productName')} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+              {errors.productName && <p className="text-xs text-error mt-1">{errors.productName.message}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium mb-1">Quantity</label>
-              <input type="number" {...register('qty', { valueAsNumber: true })} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+              <input type="number" min={1} {...register('qty', { valueAsNumber: true })} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+              {errors.qty && <p className="text-xs text-error mt-1">{errors.qty.message}</p>}
             </div>
             <div>
               <label className="block text-xs font-medium mb-1">Unit Price ($)</label>
-              <input type="number" step="0.01" {...register('price', { valueAsNumber: true })} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+              <input type="number" step="0.01" min={0.01} {...register('price', { valueAsNumber: true })} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+              {errors.price && <p className="text-xs text-error mt-1">{errors.price.message}</p>}
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">

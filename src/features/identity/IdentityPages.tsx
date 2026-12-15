@@ -154,18 +154,13 @@ export const UserProfilePage: React.FC = () => {
 };
 
 export const NotificationsCenterPage: React.FC = () => {
-  const { notify } = useApp();
-  const [items, setItems] = useState([
-    { id: 'n1', title: 'PO-90412 ($68,400) Approval Required', category: 'Procurement', status: 'PENDING' },
-    { id: 'n2', title: 'Workflow v2.4 Priority Routing Sign-off', category: 'Workflow Engine', status: 'PENDING' },
-    { id: 'n3', title: 'Marketplace Settlement #STL-8821 Ready', category: 'Billing', status: 'PENDING' },
-  ]);
+  const { notify, notifications, approveNotification } = useApp();
 
   return (
     <div className="space-y-5 max-w-3xl">
       <PageHeader title="Notification & Approval Center" subtitle="Review pending workflow approvals, SLA alerts, and operational tasks" breadcrumbs={[{ label: 'Notifications & Approvals' }]} />
       <div className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-        {items.map((item) => (
+        {notifications.map((item) => (
           <div key={item.id} className="p-4 flex items-center justify-between gap-4">
             <div>
               <div className="text-sm font-medium">{item.title}</div>
@@ -177,7 +172,7 @@ export const NotificationsCenterPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setItems((p) => p.map((x) => (x.id === item.id ? { ...x, status: 'APPROVED' } : x)));
+                    approveNotification(item.id);
                     notify('Approved (UI Demo)', `${item.title} approved.`, 'success', true);
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-brand-primary text-white text-xs"

@@ -5,46 +5,51 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { KpiCard } from '../../components/common/KpiCard';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { MOCK_TENANTS } from '../../mocks/scmData';
 import type { TenantRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
 
-export const PlatformSuperAdminPage: React.FC = () => (
-  <div className="space-y-5">
-    <PageHeader
-      title="Platform Super Admin Overview"
-      subtitle="Multi-tenant SaaS fleet health, MRR telemetry, and tenant lifecycle governance"
-      breadcrumbs={[{ label: 'Platform Admin' }, { label: 'Overview' }]}
-      actions={
-        <Link to="/platform/tenants/new" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium">
-          <Plus className="w-4 h-4" /> Provision Tenant
-        </Link>
-      }
-    />
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      <KpiCard title="Active SaaS Tenants" value="48" delta="+4 this month" trend="up" />
-      <KpiCard title="Platform MRR" value="$426,000" delta="+14.2%" trend="up" />
-      <KpiCard title="Monthly Orders Processed" value="4.82M" subtitle="99.98% API uptime" />
-      <KpiCard title="Suspended Tenants" value="2" subtitle="Billing grace period" />
+export const PlatformSuperAdminPage: React.FC = () => {
+  const { tenants } = useApp();
+  const activeCount = tenants.filter((t) => t.status === 'ACTIVE').length;
+  const suspendedCount = tenants.filter((t) => t.status === 'SUSPENDED').length;
+  const totalMrr = tenants.reduce((sum, t) => sum + t.mrr, 0);
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Platform Super Admin Overview"
+        subtitle="Multi-tenant SaaS fleet health, MRR telemetry, and tenant lifecycle governance"
+        breadcrumbs={[{ label: 'Platform Admin' }, { label: 'Overview' }]}
+        actions={
+          <Link to="/platform/tenants/new" className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-brand-primary text-white text-xs font-medium">
+            <Plus className="w-4 h-4" /> Provision Tenant
+          </Link>
+        }
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <KpiCard title="Active SaaS Tenants" value={String(activeCount)} delta={`${tenants.length} total`} trend="up" />
+        <KpiCard title="Platform MRR" value={`$${totalMrr.toLocaleString()}`} delta="+14.2%" trend="up" />
+        <KpiCard title="Monthly Orders Processed" value="4.82M" subtitle="99.98% API uptime" />
+        <KpiCard title="Suspended Tenants" value={String(suspendedCount)} subtitle="Billing grace period" />
+      </div>
+      <DataTable
+        data={tenants}
+        keyExtractor={(r) => r.id}
+        columns={[
+          { key: 'code', header: 'Tenant Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
+          { key: 'name', header: 'Organization', render: (r) => <span className="font-medium">{r.name}</span> },
+          { key: 'plan', header: 'Plan', render: (r) => r.plan },
+          { key: 'users', header: 'Active Users', align: 'right', render: (r) => r.activeUsers },
+          { key: 'mrr', header: 'MRR', align: 'right', render: (r) => <span className="tabular-nums font-medium">${r.mrr.toLocaleString()}</span> },
+          { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+        ]}
+      />
     </div>
-    <DataTable
-      data={MOCK_TENANTS}
-      keyExtractor={(r) => r.id}
-      columns={[
-        { key: 'code', header: 'Tenant Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
-        { key: 'name', header: 'Organization', render: (r) => <span className="font-medium">{r.name}</span> },
-        { key: 'plan', header: 'Plan', render: (r) => r.plan },
-        { key: 'users', header: 'Active Users', align: 'right', render: (r) => r.activeUsers },
-        { key: 'mrr', header: 'MRR', align: 'right', render: (r) => <span className="tabular-nums font-medium">${r.mrr.toLocaleString()}</span> },
-        { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
-      ]}
-    />
-  </div>
-);
+  );
+};
 
 export const TenantManagementPage: React.FC = () => {
-  const { notify } = useApp();
-  const [tenants, setTenants] = useState<TenantRecord[]>(MOCK_TENANTS);
+  const { notify, tenants, toggleTenantStatus } = useApp();
 
   const columns: ColumnDef<TenantRecord>[] = [
     { key: 'code', header: 'Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
@@ -61,7 +66,7 @@ export const TenantManagementPage: React.FC = () => {
           type="button"
           onClick={() => {
             const next = r.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
-            setTenants((p) => p.map((x) => (x.id === r.id ? { ...x, status: next } : x)));
+            toggleTenantStatus(r.id);
             notify('Tenant Status Updated (UI Demo)', `${r.name} marked ${next}.`, 'warning', true);
           }}
           className="px-2.5 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant text-xs"
@@ -84,19 +89,65 @@ export const TenantManagementPage: React.FC = () => {
           </Link>
         }
       />
-      <DataTable data={tenants} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search tenant code, name, or domain..." searchFilter={(r, q) => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)} />
+      <DataTable
+        data={tenants}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        searchPlaceholder="Search tenant code, name, or domain..."
+        searchFilter={(r, q) =>
+          r.code.toLowerCase().includes(q) ||
+          r.name.toLowerCase().includes(q) ||
+          r.customDomain.toLowerCase().includes(q)
+        }
+      />
     </div>
   );
 };
 
 export const TenantCreationWizardPage: React.FC = () => {
-  const { notify } = useApp();
+  const { notify, addTenant } = useApp();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [orgName, setOrgName] = useState('');
   const [slug, setSlug] = useState('');
-  const [plan, setPlan] = useState('Enterprise');
+  const [plan, setPlan] = useState<TenantRecord['plan']>('Enterprise');
   const [adminEmail, setAdminEmail] = useState('');
+  const [stepError, setStepError] = useState('');
+
+  const handleContinue = () => {
+    if (step === 1) {
+      if (!orgName.trim() || !slug.trim()) {
+        setStepError('Organization name and tenant slug are required.');
+        return;
+      }
+    }
+    setStepError('');
+    setStep((s) => s + 1);
+  };
+
+  const handleProvision = () => {
+    if (!adminEmail.trim() || !adminEmail.includes('@')) {
+      setStepError('Please enter a valid initial tenant admin email.');
+      return;
+    }
+    setStepError('');
+    const normalizedSlug = slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    const planMrr = plan === 'Starter' ? 1200 : plan === 'Growth' ? 4900 : 14500;
+    addTenant({
+      id: `ten-${Date.now()}`,
+      code: normalizedSlug,
+      name: orgName.trim(),
+      plan,
+      region: 'us-east-1',
+      activeUsers: 1,
+      monthlyOrders: 0,
+      mrr: planMrr,
+      customDomain: `${normalizedSlug}.nexus-scm.io`,
+      status: 'ACTIVE',
+    });
+    notify('Tenant Provisioned (UI Demo)', `${orgName.trim()} (${plan}) added to tenant directory.`, 'success', true);
+    navigate('/platform/tenants');
+  };
 
   return (
     <div className="space-y-5 max-w-2xl">
@@ -114,6 +165,12 @@ export const TenantCreationWizardPage: React.FC = () => {
           ))}
         </div>
 
+        {stepError && (
+          <div className="p-2.5 rounded bg-[#FCE8E6] dark:bg-rose-950/50 text-[#C5221F] dark:text-rose-300 text-xs">
+            {stepError}
+          </div>
+        )}
+
         {step === 1 && (
           <div className="space-y-4">
             <div>
@@ -130,7 +187,7 @@ export const TenantCreationWizardPage: React.FC = () => {
         {step === 2 && (
           <div className="space-y-4">
             <label className="block text-xs font-medium">Subscription Plan Tier</label>
-            <select value={plan} onChange={(e) => setPlan(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm">
+            <select value={plan} onChange={(e) => setPlan(e.target.value as TenantRecord['plan'])} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm">
               <option value="Starter">Starter ($1,200/mo)</option>
               <option value="Growth">Growth ($4,900/mo)</option>
               <option value="Enterprise">Enterprise ($14,500/mo)</option>
@@ -148,20 +205,25 @@ export const TenantCreationWizardPage: React.FC = () => {
         )}
 
         <div className="flex justify-between pt-2">
-          <button type="button" disabled={step === 1} onClick={() => setStep((s) => s - 1)} className="px-4 py-2 rounded border border-light-outline-variant text-xs disabled:opacity-40">
+          <button
+            type="button"
+            disabled={step === 1}
+            onClick={() => {
+              setStepError('');
+              setStep((s) => s - 1);
+            }}
+            className="px-4 py-2 rounded border border-light-outline-variant text-xs disabled:opacity-40"
+          >
             Back
           </button>
           {step < 3 ? (
-            <button type="button" onClick={() => setStep((s) => s + 1)} className="px-4 py-2 rounded bg-brand-primary text-white text-xs font-medium">
+            <button type="button" onClick={handleContinue} className="px-4 py-2 rounded bg-brand-primary text-white text-xs font-medium">
               Continue
             </button>
           ) : (
             <button
               type="button"
-              onClick={() => {
-                notify('Tenant Provisioned (UI Demo)', `${orgName || 'New Tenant'} (${plan}) staged in UI.`, 'success', true);
-                navigate('/platform/tenants');
-              }}
+              onClick={handleProvision}
               className="px-4 py-2 rounded bg-brand-primary text-white text-xs font-medium"
             >
               Provision Tenant

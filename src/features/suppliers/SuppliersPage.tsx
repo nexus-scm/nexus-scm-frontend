@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
@@ -10,11 +11,26 @@ import { useApp } from '../../app/AppContext';
 
 export const SuppliersPage: React.FC = () => {
   const { notify } = useApp();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [suppliers, setSuppliers] = useState<SupplierRecord[]>(MOCK_SUPPLIERS);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(location.pathname === '/suppliers/new');
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [leadTimeDays, setLeadTimeDays] = useState(10);
+
+  useEffect(() => {
+    if (location.pathname === '/suppliers/new') {
+      setModalOpen(true);
+    }
+  }, [location.pathname]);
+
+  const closeModal = () => {
+    setModalOpen(false);
+    if (location.pathname === '/suppliers/new') {
+      navigate('/suppliers', { replace: true });
+    }
+  };
 
   const columns: ColumnDef<SupplierRecord>[] = [
     { key: 'code', header: 'Vendor Code', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.code}</span> },
@@ -40,12 +56,12 @@ export const SuppliersPage: React.FC = () => {
       />
       <DataTable data={suppliers} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search vendor code or name..." searchFilter={(r, q) => r.code.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)} />
 
-      <Modal open={modalOpen} title="Register New Supplier" onClose={() => setModalOpen(false)}>
+      <Modal open={modalOpen} title="Register New Supplier" onClose={closeModal}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setSuppliers((p) => [{ id: `sup-${Date.now()}`, code: code.toUpperCase(), name, category: 'General', leadTimeDays, onTimePct: 95.0, qualityScore: 98.0, activePos: 0, status: 'ACTIVE' }, ...p]);
-            setModalOpen(false);
+            closeModal();
             setCode('');
             setName('');
             notify('Supplier Added (UI Demo)', `${name} added to vendor directory.`, 'success', true);
@@ -67,7 +83,7 @@ export const SuppliersPage: React.FC = () => {
             <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded border border-light-outline-variant text-xs">Cancel</button>
+            <button type="button" onClick={closeModal} className="px-4 py-2 rounded border border-light-outline-variant text-xs">Cancel</button>
             <button type="submit" className="px-4 py-2 rounded bg-brand-primary text-white text-xs font-medium">Save Supplier</button>
           </div>
         </form>

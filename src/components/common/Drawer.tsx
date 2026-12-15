@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 interface DrawerProps {
@@ -11,9 +11,26 @@ interface DrawerProps {
 }
 
 export const Drawer: React.FC<DrawerProps> = ({ open, title, subtitle, onClose, children, footer }) => {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <div className="w-full max-w-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-l border-light-outline-variant dark:border-dark-outline-variant shadow-2xl flex flex-col h-full">
         <div className="px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-start justify-between gap-4">
           <div>

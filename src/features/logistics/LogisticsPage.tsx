@@ -50,7 +50,12 @@ export const LogisticsPage: React.FC = () => {
         columns={columns}
         keyExtractor={(r) => r.id}
         searchPlaceholder="Search AWB, order, carrier, or destination..."
-        searchFilter={(r, q) => r.awb.toLowerCase().includes(q) || r.orderNumber.toLowerCase().includes(q) || r.carrier.toLowerCase().includes(q)}
+        searchFilter={(r, q) =>
+          r.awb.toLowerCase().includes(q) ||
+          r.orderNumber.toLowerCase().includes(q) ||
+          r.carrier.toLowerCase().includes(q) ||
+          r.destination.toLowerCase().includes(q)
+        }
       />
 
       <Modal open={modalOpen} title="Generate Carrier AWB & Manifest" onClose={() => setModalOpen(false)}>

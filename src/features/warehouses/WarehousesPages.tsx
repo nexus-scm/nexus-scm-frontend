@@ -101,7 +101,17 @@ export const WmsInboundGrnPage: React.FC = () => {
         subtitle="Dock scheduling, goods receipt note verification, and directed bin put-away"
         breadcrumbs={[{ label: 'Warehouses', to: '/warehouses' }, { label: 'Inbound & GRN' }]}
       />
-      <DataTable data={grns} columns={columns} keyExtractor={(r) => r.id} searchPlaceholder="Search GRN, PO, or supplier..." searchFilter={(r, q) => r.grnNumber.toLowerCase().includes(q) || r.poNumber.toLowerCase().includes(q)} />
+      <DataTable
+        data={grns}
+        columns={columns}
+        keyExtractor={(r) => r.id}
+        searchPlaceholder="Search GRN, PO, or supplier..."
+        searchFilter={(r, q) =>
+          r.grnNumber.toLowerCase().includes(q) ||
+          r.poNumber.toLowerCase().includes(q) ||
+          r.supplier.toLowerCase().includes(q)
+        }
+      />
     </div>
   );
 };

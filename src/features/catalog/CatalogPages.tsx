@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { PageHeader } from '../../components/common/PageHeader';
 import { DataTable, ColumnDef } from '../../components/tables/DataTable';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { MOCK_PRODUCTS } from '../../mocks/scmData';
 import type { ProductRecord } from '../../types/domain';
 import { useApp } from '../../app/AppContext';
 
 export const CatalogPage: React.FC = () => {
-  const { notify } = useApp();
+  const { notify, products } = useApp();
   const navigate = useNavigate();
-  const [products] = useState<ProductRecord[]>(MOCK_PRODUCTS);
 
   const columns: ColumnDef<ProductRecord>[] = [
     { key: 'sku', header: 'SKU', render: (r) => <span className="font-mono text-xs text-brand-primary dark:text-dark-primary">{r.sku}</span> },
@@ -57,7 +55,11 @@ export const CatalogPage: React.FC = () => {
         columns={columns}
         keyExtractor={(r) => r.id}
         searchPlaceholder="Search SKU, name, or category..."
-        searchFilter={(r, q) => r.sku.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)}
+        searchFilter={(r, q) =>
+          r.sku.toLowerCase().includes(q) ||
+          r.name.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q)
+        }
         onRowClick={(r) => navigate(`/catalog/${r.id}/edit`)}
       />
     </div>
@@ -65,40 +67,86 @@ export const CatalogPage: React.FC = () => {
 };
 
 export const ProductEditorPage: React.FC = () => {
-  const { notify } = useApp();
+  const { notify, products, saveProduct } = useApp();
   const navigate = useNavigate();
-  const [sku, setSku] = useState('NX-NEW-500');
-  const [name, setName] = useState('Smart RFID Pallet Tag');
-  const [price, setPrice] = useState(48.5);
+  const { id } = useParams<{ id: string }>();
+  const existing = id ? products.find((p) => p.id === id) : undefined;
+
+  const [sku, setSku] = useState(existing?.sku ?? 'NX-NEW-500');
+  const [name, setName] = useState(existing?.name ?? 'Smart RFID Pallet Tag');
+  const [category, setCategory] = useState(existing?.category ?? 'Hardware');
+  const [brand, setBrand] = useState(existing?.brand ?? 'NexusCore');
+  const [price, setPrice] = useState(existing?.unitPrice ?? 48.5);
+  const [status, setStatus] = useState<ProductRecord['status']>(existing?.status ?? 'PUBLISHED');
+
+  useEffect(() => {
+    if (existing) {
+      setSku(existing.sku);
+      setName(existing.name);
+      setCategory(existing.category);
+      setBrand(existing.brand);
+      setPrice(existing.unitPrice);
+      setStatus(existing.status);
+    }
+  }, [existing]);
 
   return (
     <div className="space-y-5 max-w-2xl">
       <PageHeader
-        title="Product Master Editor"
+        title={existing ? `Edit Product — ${existing.sku}` : 'Create New Product'}
         subtitle="Create or edit SKU attributes, pricing, and channel syndication"
-        breadcrumbs={[{ label: 'Catalog (PIM)', to: '/catalog' }, { label: 'Product Editor' }]}
+        breadcrumbs={[{ label: 'Catalog (PIM)', to: '/catalog' }, { label: existing ? 'Edit Product' : 'New Product' }]}
       />
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          notify('Product Saved (UI Demo)', `SKU ${sku} saved in local state.`, 'success', true);
+          const record: ProductRecord = {
+            id: existing?.id ?? `prd-${Date.now()}`,
+            sku: sku.trim().toUpperCase(),
+            name: name.trim(),
+            category: category.trim() || 'General',
+            brand: brand.trim() || 'NexusCore',
+            unitPrice: Number.isFinite(price) ? price : 0,
+            completenessPct: existing?.completenessPct ?? 95,
+            channels: existing?.channels ?? ['Direct', 'Shopify'],
+            status,
+          };
+          saveProduct(record);
+          notify('Product Saved (UI Demo)', `SKU ${record.sku} saved in local state.`, 'success', true);
           navigate('/catalog');
         }}
         className="bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 space-y-4"
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-medium mb-1">SKU</label>
             <input required value={sku} onChange={(e) => setSku(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm font-mono" />
           </div>
           <div>
             <label className="block text-xs font-medium mb-1">Unit Price ($)</label>
-            <input type="number" step="0.01" required value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+            <input type="number" step="0.01" min={0} required value={price} onChange={(e) => setPrice(Number(e.target.value))} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
           </div>
         </div>
         <div>
           <label className="block text-xs font-medium mb-1">Product Name</label>
           <input required value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-medium mb-1">Category</label>
+            <input required value={category} onChange={(e) => setCategory(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Brand</label>
+            <input required value={brand} onChange={(e) => setBrand(e.target.value)} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label className="block text-xs font-medium mb-1">Status</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value as ProductRecord['status'])} className="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm">
+              <option value="PUBLISHED">PUBLISHED</option>
+              <option value="DRAFT">DRAFT</option>
+            </select>
+          </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
           <button type="button" onClick={() => navigate('/catalog')} className="px-4 py-2 rounded border border-light-outline-variant text-xs">Cancel</button>

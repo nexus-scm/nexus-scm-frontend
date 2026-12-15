@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Plus, Sparkles } from 'lucide-react';
@@ -6,19 +6,41 @@ import { PageHeader } from '../../components/common/PageHeader';
 import { KpiCard } from '../../components/common/KpiCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useApp } from '../../app/AppContext';
+import { useTheme } from '../../theme/ThemeContext';
 
-const FORECAST_SERIES = [
+const FORECAST_SERIES_12W = [
   { week: 'W1', actual: 4200, predicted: 4150 },
   { week: 'W2', actual: 4650, predicted: 4580 },
   { week: 'W3', actual: 5100, predicted: 5180 },
   { week: 'W4', actual: null, predicted: 5620 },
   { week: 'W5', actual: null, predicted: 5940 },
   { week: 'W6', actual: null, predicted: 6210 },
+  { week: 'W7', actual: null, predicted: 6490 },
+  { week: 'W8', actual: null, predicted: 6320 },
+  { week: 'W9', actual: null, predicted: 6780 },
+  { week: 'W10', actual: null, predicted: 7050 },
+  { week: 'W11', actual: null, predicted: 7340 },
+  { week: 'W12', actual: null, predicted: 7580 },
 ];
 
 export const AnalyticsForecastPage: React.FC = () => {
   const { notify } = useApp();
-  const [horizon, setHorizon] = useState('6 Weeks');
+  const { theme } = useTheme();
+  const [horizon, setHorizon] = useState<'4 Weeks' | '6 Weeks' | '12 Weeks'>('6 Weeks');
+
+  const visibleSeries = useMemo(() => {
+    const weeks = horizon === '4 Weeks' ? 4 : horizon === '12 Weeks' ? 12 : 6;
+    return FORECAST_SERIES_12W.slice(0, weeks);
+  }, [horizon]);
+
+  const peakPoint = useMemo(() => {
+    return visibleSeries.reduce((max, pt) => (pt.predicted > max.predicted ? pt : max), visibleSeries[0]);
+  }, [visibleSeries]);
+
+  const tooltipStyle =
+    theme === 'dark'
+      ? { backgroundColor: '#292A2D', border: '1px solid #3C4043', color: '#E8EAED', borderRadius: 8, fontSize: 12 }
+      : { backgroundColor: '#FFFFFF', border: '1px solid #DADCE0', color: '#202124', borderRadius: 8, fontSize: 12 };
 
   return (
     <div className="space-y-5">
@@ -28,10 +50,14 @@ export const AnalyticsForecastPage: React.FC = () => {
         breadcrumbs={[{ label: 'Intelligence' }, { label: 'Analytics & Forecast' }]}
         actions={
           <>
-            <select value={horizon} onChange={(e) => setHorizon(e.target.value)} className="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-3 py-1.5 text-xs">
-              <option>4 Weeks</option>
-              <option>6 Weeks</option>
-              <option>12 Weeks</option>
+            <select
+              value={horizon}
+              onChange={(e) => setHorizon(e.target.value as '4 Weeks' | '6 Weeks' | '12 Weeks')}
+              className="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container px-3 py-1.5 text-xs"
+            >
+              <option value="4 Weeks">4 Weeks</option>
+              <option value="6 Weeks">6 Weeks</option>
+              <option value="12 Weeks">12 Weeks</option>
             </select>
             <button
               type="button"
@@ -49,7 +75,7 @@ export const AnalyticsForecastPage: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard title="Forecast Accuracy (MAPE)" value="94.6%" delta="+1.2%" trend="up" />
-        <KpiCard title="Projected Peak Demand" value="6,210 u" subtitle="Week 6 (Cold-Chain SKUs)" />
+        <KpiCard title="Projected Peak Demand" value={`${peakPoint.predicted.toLocaleString()} u`} subtitle={`${peakPoint.week} (Cold-Chain SKUs)`} />
         <KpiCard title="Recommended Reorders" value="18 SKUs" subtitle="Auto-drafted in Procurement" />
       </div>
 
@@ -60,11 +86,11 @@ export const AnalyticsForecastPage: React.FC = () => {
         </div>
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={FORECAST_SERIES}>
+            <LineChart data={visibleSeries}>
               <CartesianGrid strokeDasharray="3 3" stroke="#DADCE0" opacity={0.3} />
               <XAxis dataKey="week" tick={{ fontSize: 12 }} />
               <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip />
+              <Tooltip contentStyle={tooltipStyle} />
               <Line type="monotone" dataKey="actual" stroke="#1A73E8" strokeWidth={2} name="Actual Units" />
               <Line type="monotone" dataKey="predicted" stroke="#34A853" strokeDasharray="5 5" strokeWidth={2} name="AI Forecast" />
             </LineChart>

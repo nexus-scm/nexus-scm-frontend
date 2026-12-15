@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -93,6 +93,7 @@ export const AppShell: React.FC = () => {
     sidebarCollapsed,
     setSidebarCollapsed,
     notify,
+    notifications,
   } = useApp();
   const { toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -102,16 +103,43 @@ export const AppShell: React.FC = () => {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const pendingApprovals = useMemo(
+    () => notifications.filter((n) => n.status === 'PENDING'),
+    [notifications]
+  );
+
+  const roleInitials = useMemo(() => {
+    const words = activeRole.split(/\s+/).filter(Boolean);
+    if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
+    return activeRole.slice(0, 2).toUpperCase();
+  }, [activeRole]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setCmdOpen((o) => !o);
+        setCmdOpen((o) => {
+          if (o) setCmdQuery('');
+          return !o;
+        });
+      } else if (e.key === 'Escape') {
+        setProfileMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
   }, []);
 
   const filteredNav = useMemo(() => {
@@ -249,7 +277,12 @@ export const AppShell: React.FC = () => {
 
       {/* Mobile / Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden bg-black/50">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden bg-black/50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMobileMenuOpen(false);
+          }}
+        >
           <aside className="w-64 bg-light-surface-container-lowest dark:bg-dark-surface-container-low h-full border-r border-light-outline-variant dark:border-dark-outline-variant">
             {renderSidebarContent(true)}
           </aside>
@@ -294,13 +327,15 @@ export const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/notifications')}
-              title="Notifications & Approvals (3 pending)"
+              title={`Notifications & Approvals (${pendingApprovals.length} pending)`}
               className="relative w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
             >
               <Bell className="w-4 h-4" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-error text-white text-[10px] font-bold flex items-center justify-center">
-                3
-              </span>
+              {pendingApprovals.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-error text-white text-[10px] font-bold flex items-center justify-center">
+                  {pendingApprovals.length}
+                </span>
+              )}
             </button>
 
             <button
@@ -336,14 +371,14 @@ export const AppShell: React.FC = () => {
             </button>
 
             {/* User Profile Dropdown */}
-            <div className="relative">
+            <div ref={profileMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((o) => !o)}
                 className="flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
               >
                 <div className="w-7 h-7 rounded-full bg-brand-primary text-white flex items-center justify-center text-xs font-semibold">
-                  VP
+                  {roleInitials}
                 </div>
                 <span className="hidden md:inline text-xs font-medium max-w-[120px] truncate">{activeRole}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-light-on-surface-variant" />
@@ -423,79 +458,120 @@ export const AppShell: React.FC = () => {
           </main>
 
           {inspectorOpen && (
-            <aside className="hidden xl:flex xl:w-80 xl:flex-col xl:shrink-0 border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-4 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-headline text-sm font-semibold">Context Inspector</h3>
-                <button
-                  type="button"
-                  onClick={() => setInspectorOpen(false)}
-                  className="text-xs text-light-on-surface-variant hover:text-light-on-surface"
-                >
-                  Close
-                </button>
-              </div>
-              <div className="p-3 rounded-lg bg-[#FEF7E0] dark:bg-amber-950/40 border border-amber-500/30 text-xs space-y-1.5">
-                <div className="font-semibold text-[#AB5E00] dark:text-amber-300">SLA Breach Alert — US-East</div>
-                <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  14 priority orders at Newark FC-02 risk missing 4PM FedEx cutoff.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => navigate('/copilot')}
-                  className="text-brand-primary dark:text-dark-primary font-medium hover:underline"
-                >
-                  Ask AI Copilot to rebalance →
-                </button>
-              </div>
-              <div className="p-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs space-y-1.5">
-                <div className="font-semibold">Pending Approvals (3)</div>
-                <ul className="space-y-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  <li>• PO-90412 ($68,400) — Electronics</li>
-                  <li>• Workflow v2.4 Publish — Priority Routing</li>
-                  <li>• Marketplace Settlement #STL-8821</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => navigate('/notifications')}
-                  className="text-brand-primary dark:text-dark-primary font-medium hover:underline"
-                >
-                  Open Approval Center →
-                </button>
-              </div>
-            </aside>
+            <>
+              <div
+                className="fixed inset-0 z-40 bg-black/40 xl:hidden"
+                onClick={() => setInspectorOpen(false)}
+              />
+              <aside className="fixed right-0 top-14 bottom-0 z-50 w-80 max-w-[90vw] overflow-y-auto xl:static xl:z-auto xl:flex xl:w-80 xl:flex-col xl:shrink-0 border-l border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-4 space-y-4 shadow-2xl xl:shadow-none">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-headline text-sm font-semibold">Context Inspector</h3>
+                  <button
+                    type="button"
+                    onClick={() => setInspectorOpen(false)}
+                    className="text-xs text-light-on-surface-variant hover:text-light-on-surface"
+                  >
+                    Close
+                  </button>
+                </div>
+                <div className="p-3 rounded-lg bg-[#FEF7E0] dark:bg-amber-950/40 border border-amber-500/30 text-xs space-y-1.5">
+                  <div className="font-semibold text-[#AB5E00] dark:text-amber-300">SLA Breach Alert — US-East</div>
+                  <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    14 priority orders at Newark FC-02 risk missing 4PM FedEx cutoff.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInspectorOpen(false);
+                      navigate('/copilot');
+                    }}
+                    className="text-brand-primary dark:text-dark-primary font-medium hover:underline"
+                  >
+                    Ask AI Copilot to rebalance →
+                  </button>
+                </div>
+                <div className="p-3 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-xs space-y-1.5">
+                  <div className="font-semibold">Pending Approvals ({pendingApprovals.length})</div>
+                  {pendingApprovals.length === 0 ? (
+                    <p className="text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      All approvals are cleared.
+                    </p>
+                  ) : (
+                    <ul className="space-y-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {pendingApprovals.map((item) => (
+                        <li key={item.id}>• {item.title}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInspectorOpen(false);
+                      navigate('/notifications');
+                    }}
+                    className="text-brand-primary dark:text-dark-primary font-medium hover:underline"
+                  >
+                    Open Approval Center →
+                  </button>
+                </div>
+              </aside>
+            </>
           )}
         </div>
       </div>
 
       {/* Universal Command Palette (Cmd+K) */}
-      <Modal open={cmdOpen} title="Universal Search & Command Palette" onClose={() => setCmdOpen(false)} size="md">
+      <Modal
+        open={cmdOpen}
+        title="Universal Search & Command Palette"
+        onClose={() => {
+          setCmdOpen(false);
+          setCmdQuery('');
+        }}
+        size="md"
+      >
         <div className="space-y-3">
           <input
             autoFocus
             type="search"
             value={cmdQuery}
             onChange={(e) => setCmdQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && cmdResults.length > 0) {
+                e.preventDefault();
+                setCmdOpen(false);
+                setCmdQuery('');
+                navigate(cmdResults[0].to);
+              }
+            }}
             placeholder="Jump to screen, SKU, Order ID, or ask AI Copilot..."
             className="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-3 py-2 text-sm focus:outline-none focus:border-brand-primary"
           />
           <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant max-h-72 overflow-y-auto">
-            {cmdResults.map((item) => (
-              <button
-                key={item.to}
-                type="button"
-                onClick={() => {
-                  setCmdOpen(false);
-                  navigate(item.to);
-                }}
-                className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high rounded text-sm"
-              >
-                <span className="flex items-center gap-2.5">
-                  {item.icon}
-                  <span>{item.label}</span>
-                </span>
-                <span className="font-mono text-xs text-light-on-surface-variant">{item.to}</span>
-              </button>
-            ))}
+            {cmdResults.length === 0 ? (
+              <div className="px-3 py-6 text-center text-xs text-light-on-surface-variant">
+                No matching screens found for &ldquo;{cmdQuery}&rdquo;.
+              </div>
+            ) : (
+              cmdResults.map((item) => (
+                <button
+                  key={item.to}
+                  type="button"
+                  onClick={() => {
+                    setCmdOpen(false);
+                    setCmdQuery('');
+                    navigate(item.to);
+                  }}
+                  className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high rounded text-sm"
+                >
+                  <span className="flex items-center gap-2.5">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  <span className="font-mono text-xs text-light-on-surface-variant">{item.to}</span>
+                </button>
+              ))
+            )}
           </div>
         </div>
       </Modal>

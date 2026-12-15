@@ -168,7 +168,7 @@ export function DataTable<T>({
           <button
             type="button"
             disabled={safePage === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            onClick={() => setPage(Math.max(0, safePage - 1))}
             className="p-1 rounded border border-light-outline-variant dark:border-dark-outline-variant disabled:opacity-40 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -179,7 +179,7 @@ export function DataTable<T>({
           <button
             type="button"
             disabled={safePage >= totalPages - 1}
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            onClick={() => setPage(Math.min(totalPages - 1, safePage + 1))}
             className="p-1 rounded border border-light-outline-variant dark:border-dark-outline-variant disabled:opacity-40 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high"
           >
             <ChevronRight className="w-4 h-4" />
